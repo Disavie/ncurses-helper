@@ -42,6 +42,8 @@ main (int argc, char * argv[]){
   use_default_colors();
   init_pair(1, COLOR_RED, -1);
   init_pair(2, COLOR_GREEN, -1);
+  init_pair(3, COLOR_BLUE, -1);
+  init_pair(4, COLOR_YELLOW, -1);
   static int c;
   refresh();
   WINDOW *w;
@@ -68,6 +70,7 @@ main (int argc, char * argv[]){
     }
   };
   wh.updater(&wh);
+
 
   const int sy2 = getmaxy(wh.win);
   const int sx2 = 0;
@@ -112,16 +115,35 @@ main (int argc, char * argv[]){
     }
   };
   wh3.updater(&wh3);
+
+  const int sy4 = getmaxy(wh.win);
+  const int sx4 = getmaxx(wh.win);
+  w = create_window(sy4, sx4, LINES/2, COLS/4);
+  windowhandle wh4 = {
+    .win = w,
+    .type = WH_GENERIC,
+    .border_type = BORDER_OFF,
+    .updater = generic_wh_updater,
+    .title = "window 4",
+    .curs = {0,0},
+  };
+  wh4.updater(&wh4);
+
+
   wattron(wh.win, COLOR_PAIR(1));
   wattron(wh2.win, COLOR_PAIR(2));
-  int active = 0;
-  windowhandle handles[3] = {wh, wh2, wh3};
+  wattron(wh3.win, COLOR_PAIR(3));
+  wattron(wh4.win, COLOR_PAIR(4));
+  int active = 3;
+  windowhandle handles[4] = {wh, wh2, wh3, wh4};
+
   size_t len = sizeof(handles)/sizeof(handles[0]);
   for(int i = 0; i < len; i++)
     handles[i].updater(handles+i);
 
   for(;;){
     handles[active].updater(handles+active);
+    doupdate();
 
     c = getch();
     switch (c){

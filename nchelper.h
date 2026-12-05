@@ -8,8 +8,8 @@
 
 
 typedef struct{
-  uint8_t y;
-  uint8_t x;
+  int8_t y;
+  int8_t x;
 }cursor;
 
 WINDOW * create_window(int y, int x, int my, int mx);

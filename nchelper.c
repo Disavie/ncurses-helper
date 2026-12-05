@@ -16,16 +16,33 @@ create_window(int y, int x, int my, int mx){
 
 
 void generic_wh_updater(windowhandle *wh){
+  werase(wh->win);
   int my, mx;
   getmaxyx(wh->win,my, mx);
+
+  int border_offset = 0;
+  switch(wh->border_type){
+    case BORDER_OFF:
+      break;
+    case BORDER_ON:
+      box(wh->win, 0, 0);
+    case BORDER_TRANSPARENT:
+      border_offset = 1;
+      break;
+  }
+
+  int width  = mx - (border_offset*2);
+  int height = my - (border_offset*2);
+  int right = border_offset + width - 1;
+  int bottom = border_offset + height - 1;
   //Keep cursor in bounds
-  if(wh->curs.y < 1) wh->curs.y = 1;
-  else if(wh->curs.y > my - 2) wh->curs.y = my -2 ;
-  if(wh->curs.x < 1) wh->curs.x = 1;
-  else if(wh->curs.x > mx - 2) wh->curs.x = mx -2 ;
+  if(wh->curs.y < border_offset) wh->curs.y = border_offset;
+  else if(wh->curs.y > bottom) wh->curs.y = bottom ;
+  if(wh->curs.x < border_offset) wh->curs.x = border_offset;
+  else if(wh->curs.x > right) wh->curs.x = right;
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
-  wrefresh(wh->win);
+  wnoutrefresh(wh->win);
 }
 
 void
@@ -88,7 +105,7 @@ scrollable_wh_updater(windowhandle *wh){
   }
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
-  wrefresh(wh->win);
+  wnoutrefresh(wh->win);
 }
 
 void
@@ -151,5 +168,5 @@ fast_scrollable_wh_updater(windowhandle *wh){
   }
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
-  wrefresh(wh->win);
+  wnoutrefresh(wh->win);
 }
