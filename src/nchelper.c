@@ -86,15 +86,21 @@ container_wh_updater(windowhandle *wh){
   wh_apply_decorations(wh);
   if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
 
+  windowhandle *active = &d->children[d->active_child];
   //Pass cursor info to child to let them handle it
-  d->children[d->active_child].curs = wh->curs;
+  active->curs = wh->curs;
 
   //Update all children
   for(size_t i = 0; i < d->children_count; i++){
     d->children[i].updater(&d->children[i]);
   }
   //Where does the child want its cursor
-  wh->curs = d->children[d->active_child].curs;
+  wh->curs = active->curs;
+
+  if(active->flags & NCH_IS_VISIBLE){
+    wmove(active->win, active->curs.y, active->curs.x);
+    wnoutrefresh(active->win);
+  }
 }
 
 
@@ -292,7 +298,12 @@ snap_cursor_to_click(windowhandle *wh, mouse_event ev){
 
 void
 scroll_wh(windowhandle *wh, int d){
+  if(wh->type == WH_CONTAINER)
+    scroll_wh(&wh->data.container.children[wh->data.container.active_child], d);
   if(wh->type != WH_SCROLLABLE) return;
   if(wh->flags & NCH_REVERSE_SCROLL) d*=-1;
-  wh->curs.y+=d;
+  int rin = wh->data.scrollable.rin + d;
+  //Bounds check the rin
+  if(rin >= 0 && rin < wh->data.scrollable.rmax)
+    wh->data.scrollable.rin = rin;
 }

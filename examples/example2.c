@@ -88,14 +88,30 @@ main (int argc, char * argv[]){
   get_bottom_left_corner(&c1, &sy3, &sx3);
   windowhandle c2;
   init_wh(&c2, 0);
-  c2.win = create_window(sy3,  sx3, my2/2, mx2);
+  c2.win = create_window(sy3,  sx3, my2/2, mx2/2);
   c2.border_type = BORDER_ON;
   c2.title = "Bordered Box";
   c2.flags |= (NCH_SHOW_TITLE | NCH_ENABLE_MOUSE);
 
+
+
+
+  windowhandle c3;
+  init_wh(&c3, WH_SCROLLABLE);
+  c3.win = create_window(sy3, sx3 + mx2/2, my2/2, mx2/2);
+  c3.flags |= (NCH_REVERSE_SCROLL | NCH_ENABLE_MOUSE);
+  c3.data.scrollable = (scrollable_wh_data){
+        .contents = (char **)words2,
+        .rin = 0,
+        .cin = 0,
+        .rmax = words_count2,
+        .cmax = find_max_len(words2, words_count2)
+  };
+
+
   wh.data.container = (container_wh_data){
-  .children = (windowhandle []){c1, c2},
-  .children_count = 2,
+  .children = (windowhandle []){c1, c2, c3},
+  .children_count = 3,
   };
   wh.updater(&wh);
 

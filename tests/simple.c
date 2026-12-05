@@ -164,43 +164,58 @@ Test(nch, find_window){
 
 /* ---------- scroll_wh ---------- */
 
-Test(nch, scroll_moves_cursor){
+
+Test(nch, scroll_moves_contents){
   windowhandle wh = make_scroll(rows, 10, 3, 20, 20);
   wh.flags = NCH_ENABLE_MOUSE;
   scroll_wh(&wh, 3);
-  cr_expect_eq(wh.curs.y, 3);
+  cr_expect_eq(wh.data.scrollable.rin, 3);
   scroll_wh(&wh, -2);
-  cr_expect_eq(wh.curs.y, 1);
+  cr_expect_eq(wh.data.scrollable.rin, 1);
   scroll_wh(&wh, 0);
-  cr_expect_eq(wh.curs.y, 1);
+  cr_expect_eq(wh.data.scrollable.rin, 1);
+  delwin(wh.win);
+}
+
+Test(nch, scroll_stays_in_bounds){
+  windowhandle wh = make_scroll(rows, 10, 3, 20, 20);
+  scroll_wh(&wh, -1);
+  cr_expect_eq(wh.data.scrollable.rin, 0);
+  scroll_wh(&wh, 10);
+  cr_expect_eq(wh.data.scrollable.rin, 0);
+  scroll_wh(&wh, 9);
+  cr_expect_eq(wh.data.scrollable.rin, 9);
   delwin(wh.win);
 }
 
 Test(nch, scroll_reversed){
   windowhandle wh = make_scroll(rows, 10, 3, 20, 20);
   wh.flags = NCH_REVERSE_SCROLL;
+  wh.data.scrollable.rin = 5;
   scroll_wh(&wh, 2);
-  cr_expect_eq(wh.curs.y, -2);
+  cr_expect_eq(wh.data.scrollable.rin, 3);
   delwin(wh.win);
 }
 
 Test(nch, scroll_ignores_other_types){
   windowhandle wh = make_wh(0, 0, 3, 20);
   wh.type = WH_GENERIC;
+  int y = wh.curs.y;
   scroll_wh(&wh, 2);
-  cr_expect_eq(wh.curs.y, 0);
+  cr_expect_eq(wh.curs.y, y);
   delwin(wh.win);
 }
 
-Test(nch, scroll_then_update_moves_contents){
+Test(nch, scroll_then_update_keeps_position){
   windowhandle wh = make_scroll(rows, 10, 3, 20, 20);
   wh.flags = NCH_ENABLE_MOUSE;
   scroll_wh(&wh, 3);
   scrollable_wh_updater(&wh);
-  cr_expect_eq(wh.curs.y, 2);
-  cr_expect_eq(wh.data.scrollable.rin, 1);
+  cr_expect_eq(wh.curs.y, 0);
+  cr_expect_eq(wh.data.scrollable.rin, 3);
   delwin(wh.win);
 }
+
 
 /* ---------- generic updater ---------- */
 
