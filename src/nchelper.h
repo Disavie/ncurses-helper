@@ -57,6 +57,7 @@ typedef enum{
   WH_CONTAINER,
 }wh_type;
 
+
 typedef enum{
   BORDER_OFF = 0,
   BORDER_ON,
@@ -146,6 +147,53 @@ static inline void get_bottom_left_corner(const windowhandle *wh, int *y, int *x
   getbegyx(wh->win, sy, sx);
   *y = sy + getmaxy(wh->win);
   *x = sx;
+}
+
+/*
+ * You can probably figure out what these next four functions do
+ * Gets inside corners used for layout inside containers
+ */
+static inline void get_inside_top_left_corner(const windowhandle *wh, int *y, int *x){
+  int off = get_border_offset(wh);
+  getbegyx(wh->win, *y, *x);
+  *y += off;
+  *x += off;
+}
+static inline void get_inside_top_right_corner(const windowhandle *wh, int *y, int *x){
+  int off = get_border_offset(wh);
+  int sy, sx;
+  getbegyx(wh->win, sy, sx);
+  *y = sy;
+  *x = sx + getmaxx(wh->win);
+  *y += off;
+  *x -= off;
+}
+static inline void get_inside_bottom_right_corner(const windowhandle *wh, int *y, int *x){
+  int off = get_border_offset(wh);
+  int sy, sx;
+  getbegyx(wh->win, sy, sx);
+  *y = sy + getmaxy(wh->win);
+  *x = sx + getmaxx(wh->win);
+  *y -= off;
+  *x -= off;
+}
+static inline void get_inside_bottom_left_corner(const windowhandle *wh, int *y, int *x){
+  int off = get_border_offset(wh);
+  int sy, sx;
+  getbegyx(wh->win, sy, sx);
+  *y = sy + getmaxy(wh->win);
+  *x = sx;
+  *y -= off;
+  *x += off;
+}
+static inline void get_inside_size(const windowhandle *wh, int *h, int *w){
+  int sy, sx;
+  int miy, mix;
+
+  get_inside_top_left_corner(wh, &sy, &sx);
+  get_inside_bottom_right_corner(wh, &miy, &mix);
+  *h = miy - sy;
+  *w = mix - sx;
 }
 
 /*

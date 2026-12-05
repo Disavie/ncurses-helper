@@ -68,9 +68,13 @@ main (int argc, char * argv[]){
   wh.title = "Container 1";
   wh.flags |= (NCH_SHOW_TITLE | NCH_REVERSE_SCROLL);
 
+  int sy2, sx2;
+  get_inside_top_left_corner(&wh, &sy2, &sx2);
+  int my2, mx2;
+  get_inside_size(&wh, &my2, &mx2);
   windowhandle c1;
   init_wh(&c1, WH_SELECTION);
-  c1.win = create_window(2, 2, LINES-4, COLS-4);
+  c1.win = create_window(sy2,  sx2, my2, mx2);
   c1.title = "SelectionBox";
   c1.flags |= (NCH_SHOW_TITLE);
   c1.data.selection = (selection_wh_data){

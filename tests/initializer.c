@@ -101,3 +101,68 @@ Test(nch, corners){
 
   delwin(wh.win);
 }
+
+
+
+
+Test(nch, inside_corners){
+  windowhandle wh;
+  init_wh(&wh, 0);
+  wh.win = create_window(0, 0, 50, 50);
+  int y, x;
+  get_inside_top_left_corner(&wh, &y, &x);
+  cr_expect_eq(y, 1);
+  cr_expect_eq(x, 1);
+
+  get_inside_top_right_corner(&wh, &y, &x);
+  cr_expect_eq(y, 1);
+  cr_expect_eq(x, 49);
+
+  get_inside_bottom_left_corner(&wh, &y, &x);
+  cr_expect_eq(y, 49);
+  cr_expect_eq(x, 1);
+
+  get_inside_bottom_right_corner(&wh, &y, &x);
+  cr_expect_eq(y, 49);
+  cr_expect_eq(x, 49);
+
+  delwin(wh.win);
+}
+
+Test(nch, inside_corners_borderless){
+  windowhandle wh;
+  init_wh(&wh, 0);
+  wh.border_type = BORDER_OFF;
+
+  wh.win = create_window(0, 0, 50, 50);
+  int y, x;
+  get_inside_top_left_corner(&wh, &y, &x);
+  cr_expect_eq(y, 0);
+  cr_expect_eq(x, 0);
+
+  get_inside_top_right_corner(&wh, &y, &x);
+  cr_expect_eq(y, 0);
+  cr_expect_eq(x, 50);
+
+  get_inside_bottom_left_corner(&wh, &y, &x);
+  cr_expect_eq(y, 50);
+  cr_expect_eq(x, 0);
+
+  get_inside_bottom_right_corner(&wh, &y, &x);
+  cr_expect_eq(y, 50);
+  cr_expect_eq(x, 50);
+
+  delwin(wh.win);
+}
+
+Test(nch, inside_size){
+  windowhandle wh;
+  init_wh(&wh, 0);
+  wh.win = create_window(0, 0, 10, 20);
+  int h, w;
+  get_inside_size(&wh, &h, &w);
+  cr_expect_eq(h, 8);
+  cr_expect_eq(w, 18);
+
+  delwin(wh.win);
+}
