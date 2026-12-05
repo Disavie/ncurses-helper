@@ -103,6 +103,7 @@ main (int argc, char * argv[]){
     .border_type = BORDER_OFF,
     .updater = fast_scrollable_wh_updater,
     .title = "window 3",
+    .flags = NCH_SHOW_TITLE,
     .curs = {0,0},
     .data = {
       .scrollable = {
@@ -125,6 +126,7 @@ main (int argc, char * argv[]){
     .border_type = BORDER_OFF,
     .updater = generic_wh_updater,
     .title = "window 4",
+    .flags = NCH_SHOW_TITLE,
     .curs = {0,0},
   };
   wh4.updater(&wh4);

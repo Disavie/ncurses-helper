@@ -5,6 +5,11 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+/*
+ * windowhandle.flags 
+ */
+#define NCH_SHOW_TITLE 0x01
+#define NCH_DRAW_BORDER 0x02
 
 
 typedef struct{
@@ -54,6 +59,7 @@ typedef struct windowhandle{
   wh_type type;
   generic_wh_data data;
   cursor curs;
+  uint8_t flags;
 
   char *title;
   border_type border_type;
