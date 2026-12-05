@@ -43,8 +43,8 @@
 
 typedef struct windowhandle windowhandle;
 typedef struct{
-  int8_t y;
-  int8_t x;
+  int16_t y;
+  int16_t x;
 }cursor;
 
 WINDOW * create_window(int y, int x, int my, int mx);
@@ -114,14 +114,7 @@ static inline int get_border_offset(const windowhandle *wh){
  * otherwise, do nothing
  * wh must have NCH_ENABLE_MOUSE set
  */
-static inline void snap_cursor_to_click(windowhandle *wh, mouse_event ev){
-  if(!(wh->flags & NCH_ENABLE_MOUSE)){
-    return;
-  }
-  if(!wmouse_trafo(wh->win, &ev.y, &ev.x, false)) return;
-  wh->curs.y = ev.y;
-  wh->curs.x = ev.x;
-}
+void snap_cursor_to_click(windowhandle *wh, mouse_event ev);
 
 /*
  * You can probably figure out what these next four functions do
@@ -199,8 +192,10 @@ static inline void get_inside_size(const windowhandle *wh, int *h, int *w){
 /*
  * Search @n items of @handles to see if the event @ev takes place in it.
  * returns the index in @handles that ev took place in, or -1 on failure
+ *
+ * Will search in WH_CONTAINER and set the active child, returns inside the container
  */
-int find_mouse_event_window(const windowhandle *handles, const size_t n, mouse_event ev);
+int find_mouse_event_window(windowhandle *handles, const size_t n, mouse_event ev);
 /*
  * Scroll (-/+)@d steps in @wh
  * wh must be type Scrollable

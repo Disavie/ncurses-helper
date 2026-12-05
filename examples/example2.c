@@ -66,7 +66,7 @@ main (int argc, char * argv[]){
   init_wh(&wh, WH_CONTAINER);
   wh.win = create_window(sy, sx, LINES, COLS);
   wh.title = "Container 1";
-  wh.flags |= (NCH_SHOW_TITLE | NCH_REVERSE_SCROLL);
+  wh.flags |= (NCH_ENABLE_MOUSE | NCH_SHOW_TITLE | NCH_REVERSE_SCROLL);
 
   int sy2, sx2;
   get_inside_top_left_corner(&wh, &sy2, &sx2);
@@ -74,18 +74,28 @@ main (int argc, char * argv[]){
   get_inside_size(&wh, &my2, &mx2);
   windowhandle c1;
   init_wh(&c1, WH_SELECTION);
-  c1.win = create_window(sy2,  sx2, my2, mx2);
+  c1.win = create_window(sy2,  sx2, my2/2, mx2);
   c1.title = "SelectionBox";
-  c1.flags |= (NCH_SHOW_TITLE);
+  c1.flags |= (NCH_SHOW_TITLE | NCH_ENABLE_MOUSE);
   c1.data.selection = (selection_wh_data){
     .entries = sample_entries,
     .entries_count = sample_entries_count,
     .selection = 0,
   };
 
+
+  int sy3, sx3;
+  get_bottom_left_corner(&c1, &sy3, &sx3);
+  windowhandle c2;
+  init_wh(&c2, 0);
+  c2.win = create_window(sy3,  sx3, my2/2, mx2);
+  c2.border_type = BORDER_ON;
+  c2.title = "Bordered Box";
+  c2.flags |= (NCH_SHOW_TITLE | NCH_ENABLE_MOUSE);
+
   wh.data.container = (container_wh_data){
-  .children = &c1,
-  .children_count = 1,
+  .children = (windowhandle []){c1, c2},
+  .children_count = 2,
   };
   wh.updater(&wh);
 

@@ -247,17 +247,48 @@ fast_scrollable_wh_updater(windowhandle *wh){
 
 
 int
-find_mouse_event_window(const windowhandle *handles, const size_t n, mouse_event ev){
-  size_t i = 0;
-  while(i < n){
-    const windowhandle wh = handles[i];
-    if(wh.flags & NCH_ENABLE_MOUSE && wmouse_trafo(wh.win, &ev.y, &ev.x, false)){
-      return i;
+find_mouse_event_window(windowhandle *handles, const size_t n, mouse_event ev){
+  for(size_t i = 0;i < n; i++){
+    windowhandle *wh = &handles[i];
+    if(!(wh->flags & NCH_ENABLE_MOUSE) || !(wenclose(wh->win, ev.y, ev.x)))
+      continue;
+
+    if(wh->type == WH_CONTAINER){
+      windowhandle *children = wh->data.container.children;
+      int child_count = wh->data.container.children_count;
+      int rc = find_mouse_event_window(children, child_count, ev);
+      if(rc != -1)
+        wh->data.container.active_child = rc;
     }
-    i++;
+    return i;
   }
   return -1;
 }
+
+
+void
+snap_cursor_to_click(windowhandle *wh, mouse_event ev){
+  if(!(wh->flags & NCH_ENABLE_MOUSE)){
+    return;
+  }
+
+  if(wh->type == WH_CONTAINER){
+    container_wh_data *d = &wh->data.container;
+    if(d->active_child < d->children_count){
+      windowhandle *child = &d->children[d->active_child];
+      if((child->flags & NCH_ENABLE_MOUSE) &&
+          wenclose(child->win, ev.y, ev.x)){
+        snap_cursor_to_click(child, ev);  
+        wh->curs = child->curs;          
+        return;
+      }
+    }
+  }
+  if(!wmouse_trafo(wh->win, &ev.y, &ev.x, false)) return;
+  wh->curs.y = ev.y;
+  wh->curs.x = ev.x;
+}
+
 
 void
 scroll_wh(windowhandle *wh, int d){
