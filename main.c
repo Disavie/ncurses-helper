@@ -14,6 +14,8 @@ static char *words2[];
 static const int words_count2;
 static char *words3[];
 static const int words_count3;
+static char *sample_entries[];
+static const int sample_entries_count;
 
 
 size_t
@@ -59,7 +61,7 @@ main (int argc, char * argv[]){
 
   static const int sy = 0;
   static const int sx = 0;
-  w = create_window(sy, sx, LINES/2, COLS/4);
+  w = create_window(sy, sx, LINES/2, COLS/2);
   windowhandle wh = {
     .win = w,
     .type = WH_SCROLLABLE,
@@ -84,7 +86,7 @@ main (int argc, char * argv[]){
 
   const int sy2 = getmaxy(wh.win);
   const int sx2 = 0;
-  w = create_window(sy2, sx2, LINES/2, COLS/4);
+  w = create_window(sy2, sx2, LINES/2, COLS/2);
   windowhandle wh2 = {
     .win = w,
     .type = WH_SCROLLABLE,
@@ -107,22 +109,20 @@ main (int argc, char * argv[]){
 
   const int sy3 = 0;
   const int sx3 = getmaxx(wh.win);
-  w = create_window(sy3, sx3, LINES/2, COLS/4);
+  w = create_window(sy3, sx3, LINES/2, COLS/2);
   windowhandle wh3 = {
     .win = w,
-    .type = WH_SCROLLABLE,
+    .type = WH_SELECTION,
     .border_type = BORDER_ON,
-    .updater = fast_scrollable_wh_updater,
+    .updater = selection_wh_updater,
     .title = "mouse enabled, cursor to click",
-    .flags = NCH_SHOW_TITLE | NCH_ENABLE_MOUSE,
+    .flags = NCH_SHOW_TITLE | NCH_ENABLE_MOUSE |NCH_SELECTION_WRAP,
     .curs = {0,0},
     .data = {
-      .scrollable = {
-        .contents = (char **)words3,
-        .rin = 0,
-        .cin = 0,
-        .rmax = words_count3,
-        .cmax = find_max_len(words3, words_count3)
+      .selection = {
+        .entries = (char **)sample_entries,
+        .selection = 0,
+        .entries_count = sample_entries_count
       }
     }
   };
@@ -130,7 +130,7 @@ main (int argc, char * argv[]){
 
   const int sy4 = getmaxy(wh.win);
   const int sx4 = getmaxx(wh.win);
-  w = create_window(sy4, sx4, LINES/2, COLS/4);
+  w = create_window(sy4, sx4, LINES/2, COLS/2);
   windowhandle wh4 = {
     .win = w,
     .type = WH_GENERIC,
@@ -398,3 +398,12 @@ static char *words3[] = {
 };
 
 static const int words_count3 = sizeof(words3) / sizeof(words3[0]);
+
+
+static char *sample_entries[] = {
+  "entry 1",
+  "entry 2",
+  "entry 3",
+  "entry 4"
+};
+static const int sample_entries_count = sizeof(sample_entries) / sizeof(sample_entries[0]);

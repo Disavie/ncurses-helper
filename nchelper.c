@@ -4,6 +4,7 @@
 #include <unistd.h>
 #include <sys/wait.h>
 #include <string.h>
+#include <sys/param.h>
 #include "nchelper.h"
 
 
@@ -44,6 +45,44 @@ void generic_wh_updater(windowhandle *wh){
   else if(wh->curs.y > bottom) wh->curs.y = bottom ;
   if(wh->curs.x < border_offset) wh->curs.x = border_offset;
   else if(wh->curs.x > right) wh->curs.x = right;
+
+  wmove(wh->win, wh->curs.y, wh->curs.x);
+  wnoutrefresh(wh->win);
+}
+
+void selection_wh_updater(windowhandle *wh){
+  selection_wh_data *d = (selection_wh_data *)&wh->data;
+  werase(wh->win);
+  int my, mx;
+  getmaxyx(wh->win,my, mx);
+
+
+  int border_offset = get_border_offset(wh);
+  wh_apply_decorations(wh);
+  int wrap = (wh->flags & NCH_SELECTION_WRAP) != 0;
+
+  int width  = mx - (border_offset*2);
+  int height = my - (border_offset*2);
+  int bottom = MIN(height, d->entries_count);
+
+  //Keep cursor in bounds
+  if(wh->curs.y < border_offset){
+    if(wrap) wh->curs.y = bottom;
+    else wh->curs.y = border_offset;
+  } else if(wh->curs.y > bottom){
+    if(wrap) wh->curs.y = border_offset;
+    else wh->curs.y = bottom;
+  }
+
+  d->selection = wh->curs.y - border_offset;
+
+  for(int i = 0; i < d->entries_count; i++){
+    const char *line = d->entries[i];
+    if(d->selection == i) wattron(wh->win, A_REVERSE);
+    mvwprintw(wh->win, i + border_offset, border_offset, "%-*.*s", width, width, line);
+    wattroff(wh->win, A_REVERSE);
+
+  }
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
   wnoutrefresh(wh->win);
@@ -159,7 +198,6 @@ fast_scrollable_wh_updater(windowhandle *wh){
 }
 
 
-
 int
 find_mouse_event_window(const windowhandle *handles, const size_t n, mouse_event ev){
   size_t i = 0;
@@ -176,5 +214,6 @@ find_mouse_event_window(const windowhandle *handles, const size_t n, mouse_event
 void
 scroll_wh(windowhandle *wh, int d){
   if(wh->type != WH_SCROLLABLE) return;
+  if(wh->flags & NCH_REVERSE_SCROLL) d*=-1;
   wh->curs.y+=d;
 }
