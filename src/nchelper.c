@@ -20,6 +20,9 @@ init_wh(windowhandle *wh, wh_type type){
     case WH_SELECTION:
       wh->updater = selection_wh_updater;
       break;
+    case WH_CONTAINER:
+      wh->updater = container_wh_updater;
+      break;
     default:
       wh->updater = generic_wh_updater;
   }
@@ -50,7 +53,8 @@ create_window(int y, int x, int my, int mx){
 }
 
 
-void generic_wh_updater(windowhandle *wh){
+void 
+generic_wh_updater(windowhandle *wh){
   werase(wh->win);
   int my, mx;
   getmaxyx(wh->win,my, mx);
@@ -63,15 +67,32 @@ void generic_wh_updater(windowhandle *wh){
   int height = my - (border_offset*2);
   int right = border_offset + width - 1;
   int bottom = border_offset + height - 1;
-  //Keep cursor in bounds
+  //keep cursor in bounds
   if(wh->curs.y < border_offset) wh->curs.y = border_offset;
   else if(wh->curs.y > bottom) wh->curs.y = bottom ;
   if(wh->curs.x < border_offset) wh->curs.x = border_offset;
   else if(wh->curs.x > right) wh->curs.x = right;
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
-  wnoutrefresh(wh->win);
+  if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
 }
+
+
+void
+container_wh_updater(windowhandle *wh){
+  container_wh_data *d = (container_wh_data *)&wh->data;
+  werase(wh->win);
+
+  wh_apply_decorations(wh);
+  //Update all children
+  for(size_t i = 0; i < d->children_count; i++){
+    windowhandle *child = d->children + i;
+    child->updater(child);
+  }
+  wmove(wh->win, wh->curs.y, wh->curs.x);
+  if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
+}
+
 
 void selection_wh_updater(windowhandle *wh){
   selection_wh_data *d = (selection_wh_data *)&wh->data;
@@ -108,7 +129,7 @@ void selection_wh_updater(windowhandle *wh){
   }
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
-  wnoutrefresh(wh->win);
+  if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
 }
 
 void
@@ -164,7 +185,7 @@ scrollable_wh_updater(windowhandle *wh){
   }
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
-  wnoutrefresh(wh->win);
+  if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
 }
 
 void
@@ -217,7 +238,7 @@ fast_scrollable_wh_updater(windowhandle *wh){
   }
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
-  wnoutrefresh(wh->win);
+  if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
 }
 
 

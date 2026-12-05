@@ -16,10 +16,11 @@
 #define NCH_DIM_INACTIVE    (UINT64_C(1) << 2) // not implemented
 #define NCH_REVERSE_SCROLL  (UINT64_C(1) << 3) 
 #define NCH_SHOW_CURSOR     (UINT64_C(1) << 4) 
+#define NCH_IS_VISIBLE      (UINT64_C(1) << 5) 
 
 #define NCH_SELECTION_WRAP  (UINT64_C(1) << 32)
 
-#define NCH_DEFAULT_FLAGS (NCH_SHOW_CURSOR | 0)
+#define NCH_DEFAULT_FLAGS (NCH_SHOW_CURSOR | NCH_IS_VISIBLE)
 
 
 #define CTRL_C 0x3
@@ -40,6 +41,7 @@
 
 
 
+typedef struct windowhandle windowhandle;
 typedef struct{
   int8_t y;
   int8_t x;
@@ -52,6 +54,7 @@ typedef enum{
   WH_GENERIC = 0,
   WH_SCROLLABLE,
   WH_SELECTION,
+  WH_CONTAINER,
 }wh_type;
 
 typedef enum{
@@ -60,10 +63,14 @@ typedef enum{
   BORDER_TRANSPARENT,
 }border_type;
 
+typedef struct{
+  windowhandle *children;
+  size_t children_count;
+}container_wh_data;
 
 typedef struct{
   uint8_t selection;
-  char **entries; //??
+  char **entries; 
   uint32_t entries_count;
 }selection_wh_data;
 
@@ -78,20 +85,21 @@ typedef struct{
 typedef union{
   scrollable_wh_data scrollable;
   selection_wh_data selection;
+  container_wh_data container;
 }generic_wh_data;
 
-typedef struct windowhandle windowhandle;
 
 typedef struct windowhandle{
+  /* Common */
   WINDOW *win;
   void (*updater)(windowhandle *win);
   wh_type type;
-  generic_wh_data data;
   cursor curs;
   uint64_t flags;
-
   char *title;
   border_type border_type;
+
+  generic_wh_data data;
 
 }windowhandle;
 
@@ -115,6 +123,7 @@ static inline void snap_cursor_to_click(windowhandle *wh, mouse_event ev){
 
 /*
  * You can probably figure out what these next four functions do
+ * Gets the actual corner(s), used for laying adjacent windows
  */
 static inline void get_top_left_corner(const windowhandle *wh, int *y, int *x){
   getbegyx(wh->win, *y, *x);
@@ -164,5 +173,6 @@ void init_wh(windowhandle *wh, wh_type type);
 void selection_wh_updater(windowhandle *wh);
 void generic_wh_updater(windowhandle *wh);
 void scrollable_wh_updater(windowhandle *wh);
-void fast_scrollable_wh_updater(windowhandle *wh);
+void fast_scrollable_wh_updater(windowhandle *wh); // ? Is shit need to fix
+void container_wh_updater(windowhandle *wh);
 #endif

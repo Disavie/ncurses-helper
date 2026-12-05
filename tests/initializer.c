@@ -65,6 +65,18 @@ Test(init, basic_null){
   cr_expect_eq(wh.border_type, BORDER_ON);
 
 }
+
+Test(init, basic_container){
+  windowhandle wh;
+  init_wh(&wh, WH_CONTAINER);
+  cr_expect_eq(wh.updater, container_wh_updater);
+  cr_expect_eq(wh.type, WH_CONTAINER);
+  cr_expect_eq(wh.flags, NCH_DEFAULT_FLAGS);
+  cr_expect_eq(wh.border_type, BORDER_ON);
+}
+
+
+
 Test(nch, corners){
   windowhandle wh;
   init_wh(&wh, 0);

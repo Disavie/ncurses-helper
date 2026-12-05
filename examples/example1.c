@@ -85,7 +85,7 @@ main (int argc, char * argv[]){
     .type = WH_SCROLLABLE,
     .border_type = BORDER_TRANSPARENT,
     .updater = scrollable_wh_updater,
-    .flags = NCH_SHOW_TITLE,
+    .flags = NCH_SHOW_TITLE | NCH_IS_VISIBLE,
     .title = "window 2",
     .curs = {0,0},
     .data = {
@@ -109,7 +109,7 @@ main (int argc, char * argv[]){
     .border_type = BORDER_ON,
     .updater = selection_wh_updater,
     .title = "mouse enabled, cursor to click",
-    .flags = NCH_SHOW_TITLE | NCH_ENABLE_MOUSE |NCH_SELECTION_WRAP,
+    .flags = NCH_SHOW_TITLE | NCH_ENABLE_MOUSE |NCH_SELECTION_WRAP | NCH_IS_VISIBLE,
     .curs = {0,0},
     .data = {
       .selection = {
