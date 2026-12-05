@@ -1,6 +1,7 @@
 #include <ncurses.h>
 #include <stdint.h>
 #include <unistd.h>
+
 #include <unistd.h>
 #include <sys/wait.h>
 #include <string.h>
@@ -8,14 +9,32 @@
 #include "nchelper.h"
 
 
+#define NCH_DEFAULT_FLAGS (NCH_SHOW_CURSOR | 0)
+void
+init_wh(windowhandle *wh, void (*updater)(windowhandle *wh)){
+
+  if(updater == NULL){
+    wh->updater = generic_wh_updater;
+  } else{
+    wh->updater = updater;
+  }
+  wh->type = WH_GENERIC;
+  wh->border_type = BORDER_ON;
+  wh->curs = (cursor){0, 0};
+  //wh->title
+  wh->flags = NCH_DEFAULT_FLAGS;
+}
 void
 wh_apply_decorations(const windowhandle *wh){
+  curs_set(0);
   int my, mx;
   getmaxyx(wh->win,my, mx);
   if(wh->border_type == BORDER_ON)
     box(wh->win, 0, 0);
   if(wh->flags & NCH_SHOW_TITLE)
     mvwprintw(wh->win, 0, (mx - strlen(wh->title))/2, "%s", wh->title);
+  if(wh->flags & NCH_SHOW_CURSOR)
+    curs_set(1); 
 }
 
 WINDOW *

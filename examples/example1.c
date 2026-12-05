@@ -61,25 +61,18 @@ main (int argc, char * argv[]){
 
   static const int sy = 0;
   static const int sx = 0;
-  w = create_window(sy, sx, LINES/2, COLS/2);
-  windowhandle wh = {
-    .win = w,
-    .type = WH_SCROLLABLE,
-    .border_type = BORDER_ON,
-    //.updater = fast_scrollable_wh_updater,
-    .updater = scrollable_wh_updater,
-    .title = "mouse enabled here too",
-    .flags = NCH_SHOW_TITLE | NCH_ENABLE_MOUSE | NCH_REVERSE_SCROLL,
-    .curs = {0,0},
-    .data = {
-      .scrollable = {
+  windowhandle wh;
+  init_wh(&wh, scrollable_wh_updater);
+  wh.win = create_window(sy, sx, LINES/2, COLS/2);
+  wh.type = WH_SCROLLABLE;
+  wh.title = "Window 1";
+  wh.flags |= (NCH_SHOW_TITLE | NCH_REVERSE_SCROLL);
+  wh.data.scrollable = (scrollable_wh_data){
         .contents = (char **)words,
         .rin = 0,
         .cin = 0,
         .rmax = words_count,
         .cmax = find_max_len(words, words_count)
-      }
-    }
   };
   wh.updater(&wh);
 

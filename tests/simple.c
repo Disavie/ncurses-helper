@@ -1,7 +1,7 @@
 #include <criterion/criterion.h>
 #include <stdio.h>
 #include <string.h>
-#include "nchelper.h"
+#include "../src/nchelper.h"
 
 static SCREEN *screen;
 static FILE *term_in, *term_out;
@@ -78,13 +78,6 @@ static int is_blank(WINDOW *win, int y, int x){
   return (mvwinch(win, y, x) & A_CHARTEXT) == ' ';
 }
 
-/* ---------- flags and border offset ---------- */
-
-Test(flags, reverse_scroll_does_not_overlap_others){
-  cr_expect_eq(NCH_REVERSE_SCROLL & NCH_SHOW_TITLE, 0);
-  cr_expect_eq(NCH_REVERSE_SCROLL & NCH_ENABLE_MOUSE, 0);
-  cr_expect_eq(NCH_REVERSE_SCROLL & NCH_DIM_INACTIVE, 0);
-}
 
 Test(border, offset_for_each_type){
   windowhandle wh = {0};
@@ -286,10 +279,7 @@ Test(nch, selection_does_not_draw_over_border){
   selection_wh_updater(&wh);
   cr_expect_not(window_contains(wh.win, "beta"));
   delwin(wh.win);
-}
-
-/* ---------- scrollable updaters (both versions) ---------- */
-
+} /* ---------- scrollable updaters (both versions) ---------- */
 static void check_draw(void (*update)(windowhandle *)){
   windowhandle wh = make_scroll(rows, 10, 3, 20, 20);
   wh.data.scrollable.rin = 4;

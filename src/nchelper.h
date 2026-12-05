@@ -14,10 +14,30 @@
 #define NCH_SHOW_TITLE      (UINT64_C(1) << 0)
 #define NCH_ENABLE_MOUSE    (UINT64_C(1) << 1) 
 #define NCH_DIM_INACTIVE    (UINT64_C(1) << 2) // not implemented
-
 #define NCH_REVERSE_SCROLL  (UINT64_C(1) << 3) 
+#define NCH_SHOW_CURSOR     (UINT64_C(1) << 4) 
 
 #define NCH_SELECTION_WRAP  (UINT64_C(1) << 32)
+
+#define NCH_DEFAULT_FLAGS (NCH_SHOW_CURSOR | 0)
+
+
+#define CTRL_C 0x3
+#define CTRL_D 0x4
+#define CTRL_F 0x06
+#define CTRL_N 0x0E
+#define CTRL_P 0x10
+#define KEY_ESCAPE 27
+#define KEY_TAB '\t'
+
+/*
+ * ncurses key definitions that dont seem to work
+ */
+#ifdef KEY_ENTER 
+#undef KEY_ENTER
+#define KEY_ENTER '\n'
+#endif
+
 
 
 typedef struct{
@@ -106,6 +126,14 @@ void scroll_wh(windowhandle *wh,int d);
 /*
  * Apply decorations like border, title, etc. to @wh
  */
+
+
+/*
+ *Initializes @wh with default values
+ * sets the upater to @updater, if NULL sets to generic_wh_updater
+ * flags are set to NCH_DEFAULT_FLAGS
+ */
+void init_wh(windowhandle *wh, void (*updater)(windowhandle *wh));
 void wh_apply_decorations(const windowhandle *wh);
 void selection_wh_updater(windowhandle *wh);
 void generic_wh_updater(windowhandle *wh);
