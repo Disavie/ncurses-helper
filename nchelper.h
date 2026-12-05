@@ -1,31 +1,30 @@
 #ifndef NCHELPER_H
 #define NCHELPER_H
-
 #include <ncurses.h>
 #include <stdint.h>
 #include <sys/types.h>
 #include <unistd.h>
 
 
+
 typedef struct{
   uint8_t y;
   uint8_t x;
-}Cursor;
-static Cursor curs;
+}cursor;
 
 WINDOW * create_window(int y, int x, int my, int mx);
 
 
 typedef enum{
-  GENERIC = 0,
-  SCROLLABLE,
-  SELECTION_BOX,
+  WH_GENERIC = 0,
+  WH_SCROLLABLE,
+  WH_SELECTION_BOX,
 }wh_type;
 
 typedef enum{
-  ON = 0,
-  OFF,
-  TRANSPARENT,
+  BORDER_OFF = 0,
+  BORDER_ON,
+  BORDER_TRANSPARENT,
 }border_type;
 
 
@@ -36,12 +35,10 @@ typedef struct{
 
 typedef struct{
   char **contents;
-  uint8_t rin ;
-  uint8_t rout;
-  uint8_t cin;
-  uint8_t cout;
-  uint8_t rmax;
-  uint8_t cmax;
+  int32_t rin ;
+  int32_t cin;
+  int32_t rmax;
+  int32_t cmax;
 }scrollable_wh_data;
 
 typedef union{
@@ -56,6 +53,8 @@ typedef struct windowhandle{
   void (*updater)(windowhandle *win);
   wh_type type;
   generic_wh_data data;
+  cursor curs;
+
   char *title;
   border_type border_type;
 

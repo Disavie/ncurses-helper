@@ -1,21 +1,25 @@
-# includes and libs
-LIBS = -lncurses 
+CC     = cc
+#CFLAGS = -std=c99 -Wall -Wno-deprecated-declarations
+CFLAGS = -std=c99 -Wall -Wno-deprecated-declarations -g
+LDLIBS = -lncurses
 
-#CFLAGS   = -g -std=c99 -pedantic -Wall -O0 ${INCS} ${CPPFLAGS}
-CFLAGS   = -std=c99 -Wall -Wno-deprecated-declarations 
-LDFLAGS  = ${LIBS}
-SRC = main.c nchelper.c
-OBJ = ${SRC:.c=.o}
+LIB    = libnchelper.a
+
+.PHONY: all clean
 
 all: prg
 
-.c.o:
-	${CC} -c ${CFLAGS} $<
+# link main with our library, then ncurses
+prg: main.o $(LIB)
+	$(CC) -o $@ main.o $(LIB) $(LDLIBS)
 
-${OBJ}: nchelper.h 
+# pack nchelper.o into a static library
+$(LIB): nchelper.o
+	ar rcs $@ $^
 
-prg: ${OBJ}
-	${CC} -o $@ ${OBJ} ${LDFLAGS}
+# compile any .c into a .o
+%.o: %.c nchelper.h
+	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f prg ${OBJ} 
+	rm -f prg $(LIB) main.o nchelper.o
