@@ -2,6 +2,7 @@ CC     = cc
 #CFLAGS = -std=c99 -Wall -Wno-deprecated-declarations
 CFLAGS = -std=c99 -Wall -Wno-deprecated-declarations -g -Isrc
 LDLIBS = -lncurses
+TEST_LDLIBS = -lcriterion
 SRC      = src/nchelper.c src/nchelper.h
 BIND     = bin/
 TESTD    = tests/
@@ -10,12 +11,20 @@ LIB      = $(BIND)libnchelper.a
 EXAMPLE_SRCS := $(wildcard $(EXAMPLED)*.c)
 EXAMPLE_BINS := $(patsubst $(EXAMPLED)%.c,$(BIND)%,$(EXAMPLE_SRCS))
 
+EXAMPLE_BINS = $(patsubst $(EXAMPLED)%.c,$(BIND)%, $(wildcard $(EXAMPLED)*.c))
+TEST_BINS = $(patsubst $(TESTD)%.c,$(TESTD)bin/%, $(wildcard $(TESTD)*.c))
+
 .PHONY: all clean examples tests lib
 
 all: examples tests lib
 
-tests: $(LIB)
-	#to do
+tests: $(TEST_BINS)
+
+$(TESTD)bin/%: $(TESTD)bin/%.o $(LIB)
+	$(CC) -o $@ $^ $(LDLIBS) $(TEST_LDLIBS)
+
+$(TESTD)bin/%.o: $(TESTD)%.c | $(TESTD)bin
+	$(CC) $(CFLAGS) -c $< -o $@
 
 examples: $(EXAMPLE_BINS)
 

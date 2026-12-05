@@ -5,7 +5,7 @@
 #include <sys/wait.h>
 #include <string.h>
 
-#include "nchelper.h"
+#include "../src/nchelper.h"
 
 
 static char *words[];
