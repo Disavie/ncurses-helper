@@ -83,7 +83,7 @@ scrollable_wh_updater(windowhandle *wh){
 }
 
 void
-fastscrollablewindowhandleupdater(windowhandle *wh){
+fast_scrollable_wh_updater(windowhandle *wh){
   scrollable_wh_data *d = (scrollable_wh_data *)&wh->data;
 
   werase(wh->win);

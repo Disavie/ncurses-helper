@@ -8,8 +8,8 @@
 
 
 typedef struct{
-  uint y;
-  uint x;
+  uint8_t y;
+  uint8_t x;
 }Cursor;
 static Cursor curs;
 
@@ -30,18 +30,18 @@ typedef enum{
 
 
 typedef struct{
-  uint selection;
+  uint8_t selection;
   char *entries; //??
 }selection_wh_data;
 
 typedef struct{
   char **contents;
-  uint rin ;
-  uint rout;
-  uint cin;
-  uint cout;
-  uint rmax;
-  uint cmax;
+  uint8_t rin ;
+  uint8_t rout;
+  uint8_t cin;
+  uint8_t cout;
+  uint8_t rmax;
+  uint8_t cmax;
 }scrollable_wh_data;
 
 typedef union{

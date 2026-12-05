@@ -1,8 +1,8 @@
 # includes and libs
-LIBS = lncurses 
+LIBS = -lncurses 
 
 #CFLAGS   = -g -std=c99 -pedantic -Wall -O0 ${INCS} ${CPPFLAGS}
-CFLAGS   = -std=c99 -pedantic -Wall -Wno-deprecated-declarations -Os 
+CFLAGS   = -std=c99 -Wall -Wno-deprecated-declarations 
 LDFLAGS  = ${LIBS}
 SRC = main.c nchelper.c
 OBJ = ${SRC:.c=.o}
@@ -14,13 +14,8 @@ all: prg
 
 ${OBJ}: nchelper.h 
 
-
 prg: ${OBJ}
 	${CC} -o $@ ${OBJ} ${LDFLAGS}
 
 clean:
 	rm -f prg ${OBJ} 
-
-dist: clean
-	rm -rf prg
-	rm *.o
