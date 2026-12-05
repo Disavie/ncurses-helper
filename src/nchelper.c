@@ -9,20 +9,24 @@
 #include "nchelper.h"
 
 
-#define NCH_DEFAULT_FLAGS (NCH_SHOW_CURSOR | 0)
 void
-init_wh(windowhandle *wh, void (*updater)(windowhandle *wh)){
+init_wh(windowhandle *wh, wh_type type){
 
-  if(updater == NULL){
-    wh->updater = generic_wh_updater;
-  } else{
-    wh->updater = updater;
+  wh->type = type;
+  switch(type){
+    case WH_SCROLLABLE:
+      wh->updater = scrollable_wh_updater;
+      break;
+    case WH_SELECTION:
+      wh->updater = selection_wh_updater;
+      break;
+    default:
+      wh->updater = generic_wh_updater;
   }
-  wh->type = WH_GENERIC;
   wh->border_type = BORDER_ON;
   wh->curs = (cursor){0, 0};
-  //wh->title
   wh->flags = NCH_DEFAULT_FLAGS;
+  //wh->title
 }
 void
 wh_apply_decorations(const windowhandle *wh){

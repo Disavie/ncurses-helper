@@ -114,6 +114,31 @@ static inline void snap_cursor_to_click(windowhandle *wh, mouse_event ev){
 }
 
 /*
+ * You can probably figure out what these next four functions do
+ */
+static inline void get_top_left_corner(const windowhandle *wh, int *y, int *x){
+  getbegyx(wh->win, *y, *x);
+}
+static inline void get_top_right_corner(const windowhandle *wh, int *y, int *x){
+  int sy, sx;
+  getbegyx(wh->win, sy, sx);
+  *y = sy;
+  *x = sx + getmaxx(wh->win);
+}
+static inline void get_bottom_right_corner(const windowhandle *wh, int *y, int *x){
+  int sy, sx;
+  getbegyx(wh->win, sy, sx);
+  *y = sy + getmaxy(wh->win);
+  *x = sx + getmaxx(wh->win);
+}
+static inline void get_bottom_left_corner(const windowhandle *wh, int *y, int *x){
+  int sy, sx;
+  getbegyx(wh->win, sy, sx);
+  *y = sy + getmaxy(wh->win);
+  *x = sx;
+}
+
+/*
  * Search @n items of @handles to see if the event @ev takes place in it.
  * returns the index in @handles that ev took place in, or -1 on failure
  */
@@ -126,15 +151,16 @@ void scroll_wh(windowhandle *wh,int d);
 /*
  * Apply decorations like border, title, etc. to @wh
  */
+void wh_apply_decorations(const windowhandle *wh);
 
 
 /*
  *Initializes @wh with default values
- * sets the upater to @updater, if NULL sets to generic_wh_updater
+ * sets the type to @type and inferences the updater based on the type
  * flags are set to NCH_DEFAULT_FLAGS
+ * cursor is placed at 0, 0
  */
-void init_wh(windowhandle *wh, void (*updater)(windowhandle *wh));
-void wh_apply_decorations(const windowhandle *wh);
+void init_wh(windowhandle *wh, wh_type type);
 void selection_wh_updater(windowhandle *wh);
 void generic_wh_updater(windowhandle *wh);
 void scrollable_wh_updater(windowhandle *wh);

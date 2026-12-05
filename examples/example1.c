@@ -62,7 +62,7 @@ main (int argc, char * argv[]){
   static const int sy = 0;
   static const int sx = 0;
   windowhandle wh;
-  init_wh(&wh, scrollable_wh_updater);
+  init_wh(&wh, WH_SCROLLABLE);
   wh.win = create_window(sy, sx, LINES/2, COLS/2);
   wh.type = WH_SCROLLABLE;
   wh.title = "Window 1";
