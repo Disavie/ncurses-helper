@@ -66,6 +66,7 @@ typedef enum{
 typedef struct{
   windowhandle *children;
   size_t children_count;
+  uint32_t active_child;
 }container_wh_data;
 
 typedef struct{

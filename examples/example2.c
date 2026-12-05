@@ -62,9 +62,15 @@ main (int argc, char * argv[]){
   static const int sy = 0;
   static const int sx = 0;
 
+  windowhandle wh;
+  init_wh(&wh, WH_CONTAINER);
+  wh.win = create_window(sy, sx, LINES, COLS);
+  wh.title = "Container 1";
+  wh.flags |= (NCH_SHOW_TITLE | NCH_REVERSE_SCROLL);
 
   windowhandle c1;
   init_wh(&c1, WH_SELECTION);
+  c1.win = create_window(2, 2, LINES-4, COLS-4);
   c1.title = "SelectionBox";
   c1.flags |= (NCH_SHOW_TITLE);
   c1.data.selection = (selection_wh_data){
@@ -73,30 +79,20 @@ main (int argc, char * argv[]){
     .selection = 0,
   };
 
-  windowhandle wh;
-  init_wh(&wh, WH_CONTAINER);
-  wh.win = create_window(sy, sx, LINES, COLS);
-  wh.title = "Container 1";
-  wh.flags |= (NCH_SHOW_TITLE | NCH_REVERSE_SCROLL);
-  wh.data.scrollable = (scrollable_wh_data){
-        .contents = (char **)words,
-        .rin = 0,
-        .cin = 0,
-        .rmax = words_count,
-        .cmax = find_max_len(words, words_count)
+  wh.data.container = (container_wh_data){
+  .children = &c1,
+  .children_count = 1,
   };
   wh.updater(&wh);
-
-
 
   wattron(wh.win, COLOR_PAIR(1));
  // wattron(wh2.win, COLOR_PAIR(2));
  // wattron(wh3.win, COLOR_PAIR(3));
  // wattron(wh4.win, COLOR_PAIR(4));
   int active = 0;
-  windowhandle handles[2] = {wh, c1};
-
+  windowhandle handles[1] = {wh};
   size_t len = sizeof(handles)/sizeof(handles[0]);
+
   for(int i = 0; i < len; i++)
     handles[i].updater(handles+i);
   mouse_event ev;

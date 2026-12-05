@@ -84,13 +84,17 @@ container_wh_updater(windowhandle *wh){
   werase(wh->win);
 
   wh_apply_decorations(wh);
+  if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
+
+  //Pass cursor info to child to let them handle it
+  d->children[d->active_child].curs = wh->curs;
+
   //Update all children
   for(size_t i = 0; i < d->children_count; i++){
-    windowhandle *child = d->children + i;
-    child->updater(child);
+    d->children[i].updater(&d->children[i]);
   }
-  wmove(wh->win, wh->curs.y, wh->curs.x);
-  if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
+  //Where does the child want its cursor
+  wh->curs = d->children[d->active_child].curs;
 }
 
 
