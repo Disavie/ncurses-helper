@@ -7,6 +7,7 @@
 
 #include "nchelper.h"
 
+
 static char *words[];
 static const int words_count;
 static char *words2[];
@@ -26,6 +27,12 @@ find_max_len(char **strs, size_t n){
   }
   return max;
 }
+//I think this is fucked I'll redo it tomorrow
+void for_each(void **items, size_t size, size_t n, void (*operation)(void *item)){
+  for(size_t i = 0; i < n; i++){
+    operation(items+(i * size));
+  }
+}
 
 int
 main (int argc, char * argv[]){
@@ -40,6 +47,8 @@ main (int argc, char * argv[]){
   }
   start_color();
   use_default_colors();
+  mousemask(ALL_MOUSE_EVENTS & ~REPORT_MOUSE_POSITION,NULL);
+
   init_pair(1, COLOR_RED, -1);
   init_pair(2, COLOR_GREEN, -1);
   init_pair(3, COLOR_BLUE, -1);
@@ -57,8 +66,8 @@ main (int argc, char * argv[]){
     .border_type = BORDER_ON,
     //.updater = fast_scrollable_wh_updater,
     .updater = scrollable_wh_updater,
-    .title = "window 1",
-    .flags = NCH_SHOW_TITLE,
+    .title = "mouse enabled here too",
+    .flags = NCH_SHOW_TITLE | NCH_ENABLE_MOUSE,
     .curs = {0,0},
     .data = {
       .scrollable = {
@@ -102,10 +111,10 @@ main (int argc, char * argv[]){
   windowhandle wh3 = {
     .win = w,
     .type = WH_SCROLLABLE,
-    .border_type = BORDER_OFF,
+    .border_type = BORDER_ON,
     .updater = fast_scrollable_wh_updater,
-    .title = "window 3",
-    .flags = NCH_SHOW_TITLE,
+    .title = "mouse enabled, cursor to click",
+    .flags = NCH_SHOW_TITLE | NCH_ENABLE_MOUSE,
     .curs = {0,0},
     .data = {
       .scrollable = {
@@ -125,7 +134,7 @@ main (int argc, char * argv[]){
   windowhandle wh4 = {
     .win = w,
     .type = WH_GENERIC,
-    .border_type = BORDER_ON,
+    .border_type = BORDER_OFF,
     .updater = generic_wh_updater,
     .title = "window 4",
     .flags = NCH_SHOW_TITLE ,
@@ -144,7 +153,7 @@ main (int argc, char * argv[]){
   size_t len = sizeof(handles)/sizeof(handles[0]);
   for(int i = 0; i < len; i++)
     handles[i].updater(handles+i);
-
+  mouse_event ev;
   for(;;){
     handles[active].updater(handles+active);
     doupdate();
@@ -160,10 +169,21 @@ main (int argc, char * argv[]){
       case 'l': handles[active].curs.x++; break;
       case 'j': handles[active].curs.y++; break;
       case 'k': handles[active].curs.y--; break;
-      default:
-        ;
+      case KEY_MOUSE:
+                if(getmouse(&ev) == OK){
+                  int rc = find_mouse_event_window(handles, len, ev);
+                  active = rc == -1 ? active : rc;
+                  if(ev.bstate == BUTTON1_PRESSED || ev.bstate == BUTTON1_CLICKED){
+                    snap_cursor_to_click(&handles[active], ev);
+                  }
+                  if(ev.bstate == WHEEL_UP){
+                    scroll_wh(&handles[active], 1);
+                  }if (ev.bstate == WHEEL_DOWN){
+                    scroll_wh(&handles[active], -1);
+                  }
+                }
+      default:;
     }
-
   }
 exit_loop:
   delwin(wh.win);

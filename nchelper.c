@@ -6,6 +6,7 @@
 #include <string.h>
 #include "nchelper.h"
 
+
 void
 wh_apply_decorations(const windowhandle *wh){
   int my, mx;
@@ -145,7 +146,7 @@ fast_scrollable_wh_updater(windowhandle *wh){
 
   for(int row = 0; row < height && d->rin + row < d->rmax; row++){
     const char *line = d->contents[d->rin + row];
-    int n = strlen(line) - (int)d->cin;
+    int n = (int)strcspn(line, "\n") - (int)d->cin;
     if(n <= 0)
         continue;
     if(n > width)
@@ -155,4 +156,25 @@ fast_scrollable_wh_updater(windowhandle *wh){
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
   wnoutrefresh(wh->win);
+}
+
+
+
+int
+find_mouse_event_window(const windowhandle *handles, const size_t n, mouse_event ev){
+  size_t i = 0;
+  while(i < n){
+    const windowhandle wh = handles[i];
+    if(wh.flags & NCH_ENABLE_MOUSE && wmouse_trafo(wh.win, &ev.y, &ev.x, false)){
+      return i;
+    }
+    i++;
+  }
+  return -1;
+}
+
+void
+scroll_wh(windowhandle *wh, int d){
+  if(wh->type != WH_SCROLLABLE) return;
+  wh->curs.y+=d;
 }

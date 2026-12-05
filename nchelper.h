@@ -5,11 +5,15 @@
 #include <sys/types.h>
 #include <unistd.h>
 
+#define mouse_event MEVENT //I don't like MEVENT bro
+#define WHEEL_UP    BUTTON4_PRESSED
+#define WHEEL_DOWN  BUTTON5_PRESSED
 /*
  * windowhandle.flags 
  */
 #define NCH_SHOW_TITLE 0x01
-
+#define NCH_ENABLE_MOUSE 0x02
+#define NCH_DIM_INACTIVE 0x08
 
 
 typedef struct{
@@ -59,7 +63,7 @@ typedef struct windowhandle{
   wh_type type;
   generic_wh_data data;
   cursor curs;
-  uint8_t flags;
+  uint16_t flags;
 
   char *title;
   border_type border_type;
@@ -70,6 +74,23 @@ static inline int get_border_offset(const windowhandle *wh){
   return wh->border_type != BORDER_OFF;
 }
 
+/*
+ * If ev takes place in wh, snaps the in-window cursor of @wh to the event @ev
+ * otherwise, do nothing
+ *
+ * wh must have NCH_ENABLE_MOUSE set
+ */
+static void snap_cursor_to_click(windowhandle *wh, mouse_event ev){
+  if(!(wh->flags & NCH_ENABLE_MOUSE)){
+    return;
+  }
+  if(!wmouse_trafo(wh->win, &ev.y, &ev.x, false)) return;
+  wh->curs.y = ev.y;
+  wh->curs.x = ev.x;
+}
+
+int find_mouse_event_window(const windowhandle *handles, const size_t n, mouse_event ev);
+void scroll_wh(windowhandle *wh,int d);
 void wh_apply_decorations(const windowhandle *wh);
 void generic_wh_updater(windowhandle *wh);
 void scrollable_wh_updater(windowhandle *wh);
