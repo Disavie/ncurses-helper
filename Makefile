@@ -44,3 +44,4 @@ $(BIND)nchelper.o: $(SRC)
 
 clean:
 	rm -f $(BIND)*
+	rm -f $(TESTD)$(BIND)*

@@ -10,17 +10,14 @@
 #define WHEEL_DOWN  BUTTON5_PRESSED
 /*
  * windowhandle.flags 
- * 0 - 15  are general
- * 16 - 31 apply to scrollable
- * 32 - 47 apply to selection 
  */
-#define NCH_SHOW_TITLE      0x01
-#define NCH_ENABLE_MOUSE    0x02
-#define NCH_DIM_INACTIVE    0x08 // not implemented
+#define NCH_SHOW_TITLE      (UINT64_C(1) << 0)
+#define NCH_ENABLE_MOUSE    (UINT64_C(1) << 1) 
+#define NCH_DIM_INACTIVE    (UINT64_C(1) << 2) // not implemented
 
-#define NCH_REVERSE_SCROLL  0xFF
+#define NCH_REVERSE_SCROLL  (UINT64_C(1) << 3) 
 
-#define NCH_SELECTION_WRAP (UINT64_C(1) << 32)
+#define NCH_SELECTION_WRAP  (UINT64_C(1) << 32)
 
 
 typedef struct{

@@ -63,7 +63,7 @@ void selection_wh_updater(windowhandle *wh){
 
   int width  = mx - (border_offset*2);
   int height = my - (border_offset*2);
-  int bottom = MIN(height, d->entries_count);
+  int bottom = border_offset + MIN(height, d->entries_count) - 1;
 
   //Keep cursor in bounds
   if(wh->curs.y < border_offset){
@@ -76,7 +76,7 @@ void selection_wh_updater(windowhandle *wh){
 
   d->selection = wh->curs.y - border_offset;
 
-  for(int i = 0; i < d->entries_count; i++){
+  for(int i = 0; i < d->entries_count && i < height; i++){
     const char *line = d->entries[i];
     if(d->selection == i) wattron(wh->win, A_REVERSE);
     mvwprintw(wh->win, i + border_offset, border_offset, "%-*.*s", width, width, line);
