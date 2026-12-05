@@ -9,7 +9,7 @@
  * windowhandle.flags 
  */
 #define NCH_SHOW_TITLE 0x01
-#define NCH_DRAW_BORDER 0x02
+
 
 
 typedef struct{
@@ -66,7 +66,11 @@ typedef struct windowhandle{
 
 }windowhandle;
 
+static inline int get_border_offset(const windowhandle *wh){
+  return wh->border_type != BORDER_OFF;
+}
 
+void wh_apply_decorations(const windowhandle *wh);
 void generic_wh_updater(windowhandle *wh);
 void scrollable_wh_updater(windowhandle *wh);
 void fast_scrollable_wh_updater(windowhandle *wh);

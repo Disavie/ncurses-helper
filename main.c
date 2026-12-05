@@ -58,6 +58,7 @@ main (int argc, char * argv[]){
     //.updater = fast_scrollable_wh_updater,
     .updater = scrollable_wh_updater,
     .title = "window 1",
+    .flags = NCH_SHOW_TITLE,
     .curs = {0,0},
     .data = {
       .scrollable = {
@@ -80,6 +81,7 @@ main (int argc, char * argv[]){
     .type = WH_SCROLLABLE,
     .border_type = BORDER_TRANSPARENT,
     .updater = scrollable_wh_updater,
+    .flags = NCH_SHOW_TITLE ,
     .title = "window 2",
     .curs = {0,0},
     .data = {
@@ -123,10 +125,10 @@ main (int argc, char * argv[]){
   windowhandle wh4 = {
     .win = w,
     .type = WH_GENERIC,
-    .border_type = BORDER_OFF,
+    .border_type = BORDER_ON,
     .updater = generic_wh_updater,
     .title = "window 4",
-    .flags = NCH_SHOW_TITLE,
+    .flags = NCH_SHOW_TITLE ,
     .curs = {0,0},
   };
   wh4.updater(&wh4);

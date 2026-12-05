@@ -7,13 +7,13 @@
 #include "nchelper.h"
 
 void
-wh_apply_decorations(windowhandle *wh){
+wh_apply_decorations(const windowhandle *wh){
   int my, mx;
   getmaxyx(wh->win,my, mx);
+  if(wh->border_type == BORDER_ON)
+    box(wh->win, 0, 0);
   if(wh->flags & NCH_SHOW_TITLE)
     mvwprintw(wh->win, 0, (mx - strlen(wh->title))/2, "%s", wh->title);
-  if(wh->flags & NCH_DRAW_BORDER)
-    box(wh->win, 0, 0);
 }
 
 WINDOW *
@@ -31,16 +31,7 @@ void generic_wh_updater(windowhandle *wh){
   getmaxyx(wh->win,my, mx);
 
 
-  int border_offset = 0;
-  switch(wh->border_type){
-    case BORDER_OFF:
-      break;
-    case BORDER_ON:
-      box(wh->win, 0, 0);
-    case BORDER_TRANSPARENT:
-      border_offset = 1;
-      break;
-  }
+  int border_offset = get_border_offset(wh);
   wh_apply_decorations(wh);
 
   int width  = mx - (border_offset*2);
@@ -66,16 +57,7 @@ scrollable_wh_updater(windowhandle *wh){
   int my, mx;
   getmaxyx(wh->win,my, mx);
 
-  int border_offset = 0;
-  switch(wh->border_type){
-    case BORDER_OFF:
-      break;
-    case BORDER_ON:
-      box(wh->win, 0, 0);
-    case BORDER_TRANSPARENT:
-      border_offset = 1;
-      break;
-  }
+  int border_offset = get_border_offset(wh);
   wh_apply_decorations(wh);
 
 
@@ -129,16 +111,7 @@ fast_scrollable_wh_updater(windowhandle *wh){
   werase(wh->win);
   int my, mx;
   getmaxyx(wh->win,my, mx);
-  int border_offset = 0;
-  switch(wh->border_type){
-    case BORDER_OFF:
-      break;
-    case BORDER_ON:
-      box(wh->win, 0, 0);
-    case BORDER_TRANSPARENT:
-      border_offset = 1;
-      break;
-  }
+  int border_offset = get_border_offset(wh);
   wh_apply_decorations(wh);
 
   int width  = mx - (border_offset*2);
