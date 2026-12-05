@@ -41,10 +41,10 @@ static windowhandle make_wh(int y, int x, int h, int w){
 
 static windowhandle make_scroll(char **lines, int count, int h, int w, int cmax){
   windowhandle wh = make_wh(0, 0, h, w);
-  wh.type = WH_SCROLLABLE;
-  wh.data.scrollable.contents = lines;
-  wh.data.scrollable.rmax = count;
-  wh.data.scrollable.cmax = cmax;
+  wh.type = WH_BUFFER;
+  wh.data.buffer.contents = lines;
+  wh.data.buffer.rmax = count;
+  wh.data.buffer.cmax = cmax;
   return wh;
 }
 
@@ -169,31 +169,31 @@ Test(nch, scroll_moves_contents){
   windowhandle wh = make_scroll(rows, 10, 3, 20, 20);
   wh.flags = NCH_ENABLE_MOUSE;
   scroll_wh(&wh, 3);
-  cr_expect_eq(wh.data.scrollable.rin, 3);
+  cr_expect_eq(wh.data.buffer.rin, 3);
   scroll_wh(&wh, -2);
-  cr_expect_eq(wh.data.scrollable.rin, 1);
+  cr_expect_eq(wh.data.buffer.rin, 1);
   scroll_wh(&wh, 0);
-  cr_expect_eq(wh.data.scrollable.rin, 1);
+  cr_expect_eq(wh.data.buffer.rin, 1);
   delwin(wh.win);
 }
 
 Test(nch, scroll_stays_in_bounds){
   windowhandle wh = make_scroll(rows, 10, 3, 20, 20);
   scroll_wh(&wh, -1);
-  cr_expect_eq(wh.data.scrollable.rin, 0);
+  cr_expect_eq(wh.data.buffer.rin, 0);
   scroll_wh(&wh, 10);
-  cr_expect_eq(wh.data.scrollable.rin, 0);
+  cr_expect_eq(wh.data.buffer.rin, 0);
   scroll_wh(&wh, 9);
-  cr_expect_eq(wh.data.scrollable.rin, 9);
+  cr_expect_eq(wh.data.buffer.rin, 9);
   delwin(wh.win);
 }
 
 Test(nch, scroll_reversed){
   windowhandle wh = make_scroll(rows, 10, 3, 20, 20);
   wh.flags = NCH_REVERSE_SCROLL;
-  wh.data.scrollable.rin = 5;
+  wh.data.buffer.rin = 5;
   scroll_wh(&wh, 2);
-  cr_expect_eq(wh.data.scrollable.rin, 3);
+  cr_expect_eq(wh.data.buffer.rin, 3);
   delwin(wh.win);
 }
 
@@ -212,7 +212,7 @@ Test(nch, scroll_then_update_keeps_position){
   scroll_wh(&wh, 3);
   scrollable_wh_updater(&wh);
   cr_expect_eq(wh.curs.y, 0);
-  cr_expect_eq(wh.data.scrollable.rin, 3);
+  cr_expect_eq(wh.data.buffer.rin, 3);
   delwin(wh.win);
 }
 
@@ -297,7 +297,7 @@ Test(nch, selection_does_not_draw_over_border){
 } /* ---------- scrollable updaters (both versions) ---------- */
 static void check_draw(void (*update)(windowhandle *)){
   windowhandle wh = make_scroll(rows, 10, 3, 20, 20);
-  wh.data.scrollable.rin = 4;
+  wh.data.buffer.rin = 4;
   update(&wh);
   cr_expect(window_contains(wh.win, "row4"));
   cr_expect(window_contains(wh.win, "row6"));
@@ -310,19 +310,19 @@ static void check_vertical(void (*update)(windowhandle *)){
   windowhandle wh = make_scroll(rows, 10, 3, 20, 20);
   wh.curs.y = -1;
   update(&wh);
-  cr_expect_eq(wh.data.scrollable.rin, 0);
+  cr_expect_eq(wh.data.buffer.rin, 0);
   cr_expect_eq(wh.curs.y, 0);
   wh.curs.y = 3;
   update(&wh);
-  cr_expect_eq(wh.data.scrollable.rin, 1);
+  cr_expect_eq(wh.data.buffer.rin, 1);
   cr_expect_eq(wh.curs.y, 2);
-  wh.data.scrollable.rin = 7;              /* last full page */
+  wh.data.buffer.rin = 7;              /* last full page */
   wh.curs.y = 3;
   update(&wh);
-  cr_expect_eq(wh.data.scrollable.rin, 7);
+  cr_expect_eq(wh.data.buffer.rin, 7);
   wh.curs.y = -1;
   update(&wh);
-  cr_expect_eq(wh.data.scrollable.rin, 6);
+  cr_expect_eq(wh.data.buffer.rin, 6);
   delwin(wh.win);
 }
 
@@ -331,13 +331,13 @@ static void check_horizontal(void (*update)(windowhandle *)){
   windowhandle wh = make_scroll(lines, 2, 3, 5, 10);
   wh.curs.x = 5;
   update(&wh);
-  cr_expect_eq(wh.data.scrollable.cin, 1);
+  cr_expect_eq(wh.data.buffer.cin, 1);
   cr_expect_eq(wh.curs.x, 4);
   cr_expect(window_contains(wh.win, "bcdef"));
   cr_expect_not(window_contains(wh.win, "x"));
   wh.curs.x = -1;
   update(&wh);
-  cr_expect_eq(wh.data.scrollable.cin, 0);
+  cr_expect_eq(wh.data.buffer.cin, 0);
   cr_expect(window_contains(wh.win, "abcde"));
   delwin(wh.win);
 }

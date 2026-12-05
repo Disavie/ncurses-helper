@@ -62,12 +62,12 @@ main (int argc, char * argv[]){
   static const int sy = 0;
   static const int sx = 0;
   windowhandle wh;
-  init_wh(&wh, WH_SCROLLABLE);
+  init_wh(&wh, WH_BUFFER);
   wh.win = create_window(sy, sx, LINES/2, COLS/2);
-  wh.type = WH_SCROLLABLE;
+  wh.type = WH_BUFFER;
   wh.title = "Window 1";
   wh.flags |= (NCH_ENABLE_MOUSE | NCH_SHOW_TITLE | NCH_REVERSE_SCROLL);
-  wh.data.scrollable = (scrollable_wh_data){
+  wh.data.buffer = (buffer_wh_data){
         .contents = (char **)words,
         .rin = 0,
         .cin = 0,
@@ -82,14 +82,14 @@ main (int argc, char * argv[]){
   w = create_window(sy2, sx2, LINES/2, COLS/2);
   windowhandle wh2 = {
     .win = w,
-    .type = WH_SCROLLABLE,
+    .type = WH_BUFFER,
     .border_type = BORDER_TRANSPARENT,
     .updater = scrollable_wh_updater,
     .flags = NCH_SHOW_TITLE | NCH_IS_VISIBLE,
     .title = "window 2",
     .curs = {0,0},
     .data = {
-      .scrollable = {
+      .buffer = {
         .contents = (char **)words2,
         .rin = 0,
         .cin = 0,

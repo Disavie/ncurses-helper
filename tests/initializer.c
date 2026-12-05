@@ -39,10 +39,10 @@ Test(init, basic_init){
 
 Test(init, scrollable_init){
   windowhandle wh;
-  init_wh(&wh, WH_SCROLLABLE);
+  init_wh(&wh, WH_BUFFER);
   cr_expect_eq(wh.updater, scrollable_wh_updater);
-  cr_expect_eq(wh.type, WH_SCROLLABLE);
-  cr_expect_eq(wh.flags, NCH_DEFAULT_FLAGS);
+  cr_expect_eq(wh.type, WH_BUFFER);
+  cr_expect_eq(wh.flags, NCH_DEFAULT_BUFFER_FLAGS);
   cr_expect_eq(wh.border_type, BORDER_ON);
 
 }
@@ -51,7 +51,7 @@ Test(init, selection_init){
   init_wh(&wh, WH_SELECTION);
   cr_expect_eq(wh.updater, selection_wh_updater);
   cr_expect_eq(wh.type, WH_SELECTION);
-  cr_expect_eq(wh.flags, NCH_DEFAULT_FLAGS);
+  cr_expect_eq(wh.flags, NCH_DEFAULT_SELECTION_FLAGS);
   cr_expect_eq(wh.border_type, BORDER_ON);
 
 }

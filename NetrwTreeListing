@@ -1,0 +1,17 @@
+../
+ncurses-tutorital/
+| .git/
+| bin/
+| examples/
+| | example1.c
+| | example2.c
+| src/
+| tests/
+| | bin/
+| | initializer.c
+| | mouse.c
+| | simple.c
+| .gitignore
+| Makefile
+| NetrwTreeListing
+| run-tests.sh*

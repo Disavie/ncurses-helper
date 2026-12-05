@@ -17,10 +17,13 @@
 #define NCH_REVERSE_SCROLL  (UINT64_C(1) << 3) 
 #define NCH_SHOW_CURSOR     (UINT64_C(1) << 4) 
 #define NCH_IS_VISIBLE      (UINT64_C(1) << 5) 
+#define NCH_SCROLLABLE      (UINT64_C(1) << 6)
 
 #define NCH_SELECTION_WRAP  (UINT64_C(1) << 32)
 
 #define NCH_DEFAULT_FLAGS (NCH_SHOW_CURSOR | NCH_IS_VISIBLE)
+#define NCH_DEFAULT_BUFFER_FLAGS (NCH_DEFAULT_FLAGS | NCH_SCROLLABLE)
+#define NCH_DEFAULT_SELECTION_FLAGS (NCH_DEFAULT_FLAGS & ~NCH_SHOW_CURSOR)
 
 
 #define CTRL_C 0x3
@@ -52,7 +55,7 @@ WINDOW * create_window(int y, int x, int my, int mx);
 
 typedef enum{
   WH_GENERIC = 0,
-  WH_SCROLLABLE,
+  WH_BUFFER,
   WH_SELECTION,
   WH_CONTAINER,
 }wh_type;
@@ -82,10 +85,10 @@ typedef struct{
   int32_t cin;
   int32_t rmax;
   int32_t cmax;
-}scrollable_wh_data;
+}buffer_wh_data;
 
 typedef union{
-  scrollable_wh_data scrollable;
+  buffer_wh_data buffer;
   selection_wh_data selection;
   container_wh_data container;
 }generic_wh_data;
@@ -100,6 +103,7 @@ typedef struct windowhandle{
   uint64_t flags;
   char *title;
   border_type border_type;
+  uint8_t is_active;
 
   generic_wh_data data;
 
@@ -212,8 +216,12 @@ void wh_apply_decorations(const windowhandle *wh);
  * sets the type to @type and inferences the updater based on the type
  * flags are set to NCH_DEFAULT_FLAGS
  * cursor is placed at 0, 0
+ * will pass to the type-specific init to set default type-specific flags
  */
 void init_wh(windowhandle *wh, wh_type type);
+void init_buffer_wh(windowhandle *wh);
+void init_selection_wh(windowhandle *wh);
+void init_container_wh(windowhandle *wh);
 void selection_wh_updater(windowhandle *wh);
 void generic_wh_updater(windowhandle *wh);
 void scrollable_wh_updater(windowhandle *wh);

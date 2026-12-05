@@ -11,26 +11,45 @@
 
 void
 init_wh(windowhandle *wh, wh_type type){
+  /*Apply general settings*/
+  wh->border_type = BORDER_ON;
+  wh->curs = (cursor){0, 0};
+  wh->flags = NCH_DEFAULT_FLAGS;
 
   wh->type = type;
   switch(type){
-    case WH_SCROLLABLE:
-      wh->updater = scrollable_wh_updater;
+    case WH_BUFFER:
+      init_buffer_wh(wh);
       break;
     case WH_SELECTION:
-      wh->updater = selection_wh_updater;
+      init_selection_wh(wh);
       break;
     case WH_CONTAINER:
-      wh->updater = container_wh_updater;
+      init_container_wh(wh);
       break;
     default:
       wh->updater = generic_wh_updater;
   }
-  wh->border_type = BORDER_ON;
-  wh->curs = (cursor){0, 0};
-  wh->flags = NCH_DEFAULT_FLAGS;
-  //wh->title
 }
+
+void
+init_buffer_wh(windowhandle *wh){
+  wh->updater = scrollable_wh_updater;
+  wh->flags = NCH_DEFAULT_BUFFER_FLAGS;
+}
+
+void
+init_selection_wh(windowhandle *wh){
+  wh->updater = selection_wh_updater;
+  wh->flags = NCH_DEFAULT_SELECTION_FLAGS;
+}
+
+void
+init_container_wh(windowhandle *wh){
+  wh->updater = container_wh_updater;
+}
+
+
 void
 wh_apply_decorations(const windowhandle *wh){
   curs_set(0);
@@ -42,6 +61,14 @@ wh_apply_decorations(const windowhandle *wh){
     mvwprintw(wh->win, 0, (mx - strlen(wh->title))/2, "%s", wh->title);
   if(wh->flags & NCH_SHOW_CURSOR)
     curs_set(1); 
+  /* //TODO
+  if(wh->flags & NCH_DIM_INACTIVE){
+    if(wh->is_active)
+      wattroff(wh->win, A_DIM);
+    else
+      wattron(wh->win, A_DIM);
+  }
+  */
 }
 
 WINDOW *
@@ -145,7 +172,7 @@ void selection_wh_updater(windowhandle *wh){
 void
 scrollable_wh_updater(windowhandle *wh){
 
-  scrollable_wh_data *d = (scrollable_wh_data *)&wh->data;
+  buffer_wh_data *d = (buffer_wh_data *)&wh->data;
   werase(wh->win);
 
   int my, mx;
@@ -201,7 +228,7 @@ scrollable_wh_updater(windowhandle *wh){
 void
 fast_scrollable_wh_updater(windowhandle *wh){
 
-  scrollable_wh_data *d = (scrollable_wh_data *)&wh->data;
+  buffer_wh_data *d = (buffer_wh_data *)&wh->data;
   werase(wh->win);
   int my, mx;
   getmaxyx(wh->win,my, mx);
@@ -300,10 +327,10 @@ void
 scroll_wh(windowhandle *wh, int d){
   if(wh->type == WH_CONTAINER)
     scroll_wh(&wh->data.container.children[wh->data.container.active_child], d);
-  if(wh->type != WH_SCROLLABLE) return;
+  if(wh->type != WH_BUFFER) return;
   if(wh->flags & NCH_REVERSE_SCROLL) d*=-1;
-  int rin = wh->data.scrollable.rin + d;
+  int rin = wh->data.buffer.rin + d;
   //Bounds check the rin
-  if(rin >= 0 && rin < wh->data.scrollable.rmax)
-    wh->data.scrollable.rin = rin;
+  if(rin >= 0 && rin < wh->data.buffer.rmax)
+    wh->data.buffer.rin = rin;
 }

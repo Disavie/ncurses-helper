@@ -44,49 +44,49 @@ Test(border, offsets){
 
 Test(scroll, moves_rin){
   windowhandle wh;
-  init_wh(&wh, WH_SCROLLABLE);
-  wh.data.scrollable = (scrollable_wh_data){ .rmax = 10 };
+  init_wh(&wh, WH_BUFFER);
+  wh.data.buffer = (buffer_wh_data){ .rmax = 10 };
 
   scroll_wh(&wh, 3);
-  cr_expect_eq(wh.data.scrollable.rin, 3);
+  cr_expect_eq(wh.data.buffer.rin, 3);
 
   scroll_wh(&wh, -2);
-  cr_expect_eq(wh.data.scrollable.rin, 1);
+  cr_expect_eq(wh.data.buffer.rin, 1);
 }
 
 Test(scroll, stays_in_bounds){
   windowhandle wh;
-  init_wh(&wh, WH_SCROLLABLE);
-  wh.data.scrollable = (scrollable_wh_data){ .rmax = 10 };
+  init_wh(&wh, WH_BUFFER);
+  wh.data.buffer = (buffer_wh_data){ .rmax = 10 };
 
   scroll_wh(&wh, -1);
-  cr_expect_eq(wh.data.scrollable.rin, 0);
+  cr_expect_eq(wh.data.buffer.rin, 0);
 
   scroll_wh(&wh, 10);
-  cr_expect_eq(wh.data.scrollable.rin, 0);
+  cr_expect_eq(wh.data.buffer.rin, 0);
 }
 
 Test(scroll, reversed){
   windowhandle wh;
-  init_wh(&wh, WH_SCROLLABLE);
+  init_wh(&wh, WH_BUFFER);
   wh.flags |= NCH_REVERSE_SCROLL;
-  wh.data.scrollable = (scrollable_wh_data){ .rin = 5, .rmax = 10 };
+  wh.data.buffer = (buffer_wh_data){ .rin = 5, .rmax = 10 };
 
   scroll_wh(&wh, 2);
-  cr_expect_eq(wh.data.scrollable.rin, 3);
+  cr_expect_eq(wh.data.buffer.rin, 3);
 }
 
 Test(scroll, container_scrolls_active_child){
   windowhandle kid;
-  init_wh(&kid, WH_SCROLLABLE);
-  kid.data.scrollable = (scrollable_wh_data){ .rmax = 10 };
+  init_wh(&kid, WH_BUFFER);
+  kid.data.buffer = (buffer_wh_data){ .rmax = 10 };
 
   windowhandle wh;
   init_wh(&wh, WH_CONTAINER);
   wh.data.container = (container_wh_data){ .children = &kid, .children_count = 1 };
 
   scroll_wh(&wh, 2);
-  cr_expect_eq(kid.data.scrollable.rin, 2);
+  cr_expect_eq(kid.data.buffer.rin, 2);
 }
 
 Test(nch, snap_to_click){

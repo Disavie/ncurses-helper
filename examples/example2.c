@@ -66,6 +66,7 @@ main (int argc, char * argv[]){
   init_wh(&wh, WH_CONTAINER);
   wh.win = create_window(sy, sx, LINES, COLS);
   wh.title = "Container 1";
+  wh.border_type = BORDER_ON;
   wh.flags |= (NCH_ENABLE_MOUSE | NCH_SHOW_TITLE | NCH_REVERSE_SCROLL);
 
   int sy2, sx2;
@@ -97,10 +98,10 @@ main (int argc, char * argv[]){
 
 
   windowhandle c3;
-  init_wh(&c3, WH_SCROLLABLE);
+  init_wh(&c3, WH_BUFFER);
   c3.win = create_window(sy3, sx3 + mx2/2, my2/2, mx2/2);
-  c3.flags |= (NCH_REVERSE_SCROLL | NCH_ENABLE_MOUSE);
-  c3.data.scrollable = (scrollable_wh_data){
+  c3.flags |= (NCH_DIM_INACTIVE | NCH_REVERSE_SCROLL | NCH_ENABLE_MOUSE);
+  c3.data.buffer = (buffer_wh_data){
         .contents = (char **)words2,
         .rin = 0,
         .cin = 0,
@@ -375,7 +376,35 @@ static char *sample_entries[] = {
   "entry 1",
   "entry 2",
   "entry 3",
-  "entry 4"
+  "entry 4",
+  "entry 5",
+  "entry 6",
+  "entry 7",
+  "entry 8",
+  "entry 9",
+  "entry 10",
+  "entry 11",
+  "entry 12",
+  "entry 13",
+  "entry 14",
+  "entry 15",
+  "entry 16",
+  "entry 17",
+  "entry 18",
+  "entry 19",
+  "entry 20",
+  "entry 21",
+  "entry 22",
+  "entry 23",
+  "entry 24",
+  "entry 25",
+  "entry 26",
+  "entry 27",
+  "entry 28",
+  "entry 29",
+  "entry 30",
+  "entry 31",
+  "entry 32",
 };
 static const int sample_entries_count = sizeof(sample_entries) / sizeof(sample_entries[0]);
 
