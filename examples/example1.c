@@ -69,7 +69,7 @@ main (int argc, char * argv[]){
     //.updater = fast_scrollable_wh_updater,
     .updater = scrollable_wh_updater,
     .title = "mouse enabled here too",
-    .flags = NCH_SHOW_TITLE | NCH_ENABLE_MOUSE,
+    .flags = NCH_SHOW_TITLE | NCH_ENABLE_MOUSE | NCH_REVERSE_SCROLL,
     .curs = {0,0},
     .data = {
       .scrollable = {
@@ -92,7 +92,7 @@ main (int argc, char * argv[]){
     .type = WH_SCROLLABLE,
     .border_type = BORDER_TRANSPARENT,
     .updater = scrollable_wh_updater,
-    .flags = NCH_SHOW_TITLE ,
+    .flags = NCH_SHOW_TITLE,
     .title = "window 2",
     .curs = {0,0},
     .data = {

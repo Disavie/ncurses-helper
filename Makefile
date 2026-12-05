@@ -1,25 +1,37 @@
 CC     = cc
 #CFLAGS = -std=c99 -Wall -Wno-deprecated-declarations
-CFLAGS = -std=c99 -Wall -Wno-deprecated-declarations -g
+CFLAGS = -std=c99 -Wall -Wno-deprecated-declarations -g -Isrc
 LDLIBS = -lncurses
+SRC      = src/nchelper.c src/nchelper.h
+BIND     = bin/
+TESTD    = tests/
+EXAMPLED = examples/
+LIB      = $(BIND)libnchelper.a
+EXAMPLE_SRCS := $(wildcard $(EXAMPLED)*.c)
+EXAMPLE_BINS := $(patsubst $(EXAMPLED)%.c,$(BIND)%,$(EXAMPLE_SRCS))
 
-LIB    = libnchelper.a
+.PHONY: all clean examples tests lib
 
-.PHONY: all clean
+all: examples tests lib
 
-all: prg
+tests: $(LIB)
+	#to do
 
-# link main with our library, then ncurses
-prg: main.o $(LIB)
-	$(CC) -o $@ main.o $(LIB) $(LDLIBS)
+examples: $(EXAMPLE_BINS)
 
-# pack nchelper.o into a static library
-$(LIB): nchelper.o
-	ar rcs $@ $^
+$(BIND)%: $(BIND)%.o $(LIB)
+	$(CC) -o $@ $< $(LIB) $(LDLIBS)
 
-# compile any .c into a .o
-%.o: %.c nchelper.h
-	$(CC) $(CFLAGS) -c $< -o $@
+$(BIND)%.o: $(EXAMPLED)%.c
+	$(CC)  $(CFLAGS) -c $< -o $@
+
+lib: $(LIB)
+
+$(LIB): $(BIND)nchelper.o
+	ar rcs $@ $<
+
+$(BIND)nchelper.o: $(SRC)
+	$(CC)  $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f prg $(LIB) main.o nchelper.o
+	rm -f $(BIND)*
