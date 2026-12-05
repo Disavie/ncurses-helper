@@ -98,7 +98,7 @@ main (int argc, char * argv[]){
     .win = w,
     .type = WH_SCROLLABLE,
     .border_type = BORDER_OFF,
-    .updater = scrollable_wh_updater,
+    .updater = fast_scrollable_wh_updater,
     .title = "window 3",
     .curs = {0,0},
     .data = {
@@ -121,7 +121,6 @@ main (int argc, char * argv[]){
     handles[i].updater(handles+i);
 
   for(;;){
-
     handles[active].updater(handles+active);
 
     c = getch();

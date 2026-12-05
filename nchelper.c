@@ -1,7 +1,6 @@
 #include <ncurses.h>
 #include <stdint.h>
 #include <unistd.h>
-#include <stdlib.h>
 #include <unistd.h>
 #include <sys/wait.h>
 #include <string.h>
@@ -92,57 +91,65 @@ scrollable_wh_updater(windowhandle *wh){
   wrefresh(wh->win);
 }
 
-/*
 void
 fast_scrollable_wh_updater(windowhandle *wh){
-  scrollable_wh_data *d = (scrollable_wh_data *)&wh->data;
 
+  scrollable_wh_data *d = (scrollable_wh_data *)&wh->data;
   werase(wh->win);
-  box(wh->win, 0, 0);
-  int cy, cx;
-  getyx(wh->win, cy, cx);
+
+  int border_offset = 0;
+  switch(wh->border_type){
+    case BORDER_OFF:
+      break;
+    case BORDER_ON:
+      box(wh->win, 0, 0);
+    case BORDER_TRANSPARENT:
+      border_offset = 1;
+      break;
+  }
 
   int my, mx;
   getmaxyx(wh->win,my, mx);
+
+  int width  = mx - (border_offset*2);
+  int height = my - (border_offset*2);
+  int right = border_offset + width - 1;
+  int bottom = border_offset + height - 1;
   //Keep cursor in bounds
-  if(cy < 1) {
+  if(wh->curs.y < border_offset) {
     if(d->rin > 0){
       d->rin--;
-      d->rout--;
     }
-    cy = 1;
-  } else if(cy > my - 2){
-    if(d->rout < d->rmax){
+    wh->curs.y = border_offset;
+  } else if(wh->curs.y > bottom){
+    if(d->rin + height < d->rmax){
       d->rin++;
-      d->rout++;
     }
-    cy = my -2 ;
+    wh->curs.y = bottom;
   }
-  if(cx < 1){
+
+  if(wh->curs.x < border_offset){
     if(d->cin > 0){
       d->cin--;
-      d->cout--;
     }
-    cx = 1;
-  } else if(cx > mx - 2){
-    if(d->cout < d->cmax){
+    wh->curs.x = border_offset;
+  } else if(wh->curs.x > right){
+    if(d->cin + width < d->cmax){
       d->cin++;
-      d->cout++;
     }
-    cx = mx -2 ;
+    wh->curs.x = right;
   }
-  
-  for(int row = 0; row < my - 2; row++){
-    char *line = d->contents[d->rin + row];
-    size_t len = strcspn(line, "\n");
-    if(len <= d->cin)
+
+  for(int row = 0; row < height && d->rin + row < d->rmax; row++){
+    const char *line = d->contents[d->rin + row];
+    int n = strlen(line) - (int)d->cin;
+    if(n <= 0)
         continue;
-    int n = len - d->cin;
-    if(n > mx - 2)
-        n = mx - 2;
-    mvwprintw(wh->win, row + 1, 1, "%.*s", n, line + d->cin);
+    if(n > width)
+        n = width;
+    mvwprintw(wh->win, row + border_offset, border_offset, "%.*s", n, line + d->cin);
   }
-  wmove(wh->win, cy, cx);
+
+  wmove(wh->win, wh->curs.y, wh->curs.x);
   wrefresh(wh->win);
 }
-*/
