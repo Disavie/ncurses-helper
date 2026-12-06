@@ -50,6 +50,15 @@ init_container_wh(windowhandle *wh){
   wh->updater = container_wh_updater;
 }
 
+void
+wh_focus(windowhandle *wh){
+  while(wh->type == WH_CONTAINER)
+    wh = &wh->data.container.children[wh->data.container.active_child];
+
+  curs_set((wh->flags & NCH_SHOW_CURSOR) != 0);
+  wmove(wh->win, wh->curs.y, wh->curs.x);
+  wnoutrefresh(wh->win);
+}
 
 void
 wh_apply_decorations(const windowhandle *wh){
@@ -60,8 +69,6 @@ wh_apply_decorations(const windowhandle *wh){
     box(wh->win, 0, 0);
   if(wh->flags & NCH_SHOW_TITLE)
     mvwprintw(wh->win, 0, (mx - strlen(wh->title))/2, "%s", wh->title);
-  if(wh->flags & NCH_SHOW_CURSOR)
-    curs_set(1); 
   /* //TODO
   if(wh->flags & NCH_DIM_INACTIVE){
     if(wh->is_active)
@@ -151,37 +158,45 @@ void selection_wh_updater(windowhandle *wh){
   //Keep cursor in bounds
   if(wh->curs.y < border_offset){
     wh->curs.y = border_offset;
-    if(d->rin > 0) d->rin--;
-    else if(wrap){
-      d->rin = MAX(count - height, 0);
-      wh->curs.y = bottom;
+    if(wh->flags & NCH_SCROLLABLE){
+      if(d->rin > 0) d->rin--;
+      else if(wrap){
+        d->rin = MAX(count - height, 0);
+        wh->curs.y = bottom;
+      }
     }
   } else if(wh->curs.y > bottom){
     wh->curs.y = bottom;
-    if(d->rin + height < count) d->rin++;
-    else if(wrap){
-      d->rin = 0;
-      wh->curs.y = border_offset;
+    if(wh->flags & NCH_SCROLLABLE){
+      if(d->rin + height < count)
+        d->rin++;
+      else if(wrap){
+        d->rin = 0;
+        wh->curs.y = border_offset;
+      }
     }
   }
 
   if(wh->curs.x < border_offset){
-    if(d->cin > 0) d->cin--;
+    if(wh->flags & NCH_XSCROLLABLE)
+      if(d->cin > 0) d->cin--;
     wh->curs.x = border_offset;
   } else if(wh->curs.x > right){
-    if(d->cin + width < d->cmax) d->cin++;
+    if(wh->flags & NCH_XSCROLLABLE)
+      if(d->cin + width < d->cmax) d->cin++;
     wh->curs.x = right;
   }
 
   d->selection = d->rin + wh->curs.y - border_offset;
 
+
   for(int row = 0; row < height && d->rin + row < count; row++){
     int i = d->rin + row;
     const char *line = d->entries[i];
+    int start = MIN((int)d->cin, (int)strlen(line));
     if(d->selection == i) wattron(wh->win, A_REVERSE);
-    mvwprintw(wh->win, row + border_offset, border_offset, "%-*.*s", width, width, line);
+    mvwprintw(wh->win, row + border_offset, border_offset, "%-*.*s", width, width, line + start);
     wattroff(wh->win, A_REVERSE);
-
   }
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
@@ -207,26 +222,30 @@ buffer_wh_updater(windowhandle *wh){
   int bottom = border_offset + height - 1;
   //Keep cursor in bounds
   if(wh->curs.y < border_offset) {
-    if(d->rin > 0){
-      d->rin--;
-    }
+    if(wh->flags & NCH_SCROLLABLE)
+      if(d->rin > 0){
+        d->rin--;
+      }
     wh->curs.y = border_offset;
   } else if(wh->curs.y > bottom){
-    if(d->rin + height < d->rmax){
-      d->rin++;
-    }
+    if(wh->flags & NCH_SCROLLABLE)
+      if(d->rin + height < d->rmax){
+        d->rin++;
+      }
     wh->curs.y = bottom;
   }
 
   if(wh->curs.x < border_offset){
-    if(d->cin > 0){
-      d->cin--;
-    }
+    if(wh->flags & NCH_XSCROLLABLE)
+      if(d->cin > 0){
+        d->cin--;
+      }
     wh->curs.x = border_offset;
   } else if(wh->curs.x > right){
-    if(d->cin + width < d->cmax){
-      d->cin++;
-    }
+    if(wh->flags & NCH_XSCROLLABLE)
+      if(d->cin + width < d->cmax){
+        d->cin++;
+      }
     wh->curs.x = right;
   }
   for(int row = 0; row < height && d->rin + row < d->rmax; row++){

@@ -18,12 +18,13 @@
 #define NCH_SHOW_CURSOR     (UINT64_C(1) << 4) 
 #define NCH_IS_VISIBLE      (UINT64_C(1) << 5) 
 #define NCH_SCROLLABLE      (UINT64_C(1) << 6)
+#define NCH_XSCROLLABLE     (UINT64_C(1) << 7)
 
 #define NCH_SELECTION_WRAP  (UINT64_C(1) << 32)
 
-#define NCH_DEFAULT_FLAGS (NCH_SHOW_CURSOR | NCH_IS_VISIBLE)
-#define NCH_DEFAULT_BUFFER_FLAGS (NCH_DEFAULT_FLAGS | NCH_SCROLLABLE)
-#define NCH_DEFAULT_SELECTION_FLAGS (NCH_DEFAULT_FLAGS & ~NCH_SHOW_CURSOR)
+#define NCH_DEFAULT_FLAGS           (NCH_SHOW_CURSOR | NCH_IS_VISIBLE)
+#define NCH_DEFAULT_BUFFER_FLAGS    (NCH_DEFAULT_FLAGS | NCH_SCROLLABLE | NCH_XSCROLLABLE)
+#define NCH_DEFAULT_SELECTION_FLAGS (NCH_DEFAULT_FLAGS | NCH_SCROLLABLE) & ~NCH_SHOW_CURSOR
 
 
 #define CTRL_C 0x3
@@ -214,6 +215,11 @@ void scroll_wh(windowhandle *wh,int d);
  */
 void wh_apply_decorations(const windowhandle *wh);
 
+/*
+ * Moves cursor to @wh, and sets the visibility is that window has
+ * the appropriate flag set
+ */
+void wh_focus(windowhandle *wh);
 
 /*
  *Initializes @wh with default values

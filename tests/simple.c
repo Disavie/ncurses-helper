@@ -261,10 +261,9 @@ Test(nch, selection_clamps_with_border){
   cr_expect_eq(wh.data.selection.selection, 0);
   delwin(wh.win);
 }
-
 Test(nch, selection_wraps_with_border){
   windowhandle wh = make_select(6, BORDER_ON);
-  wh.flags = NCH_SELECTION_WRAP;
+  wh.flags |= (NCH_SCROLLABLE | NCH_SELECTION_WRAP);
   wh.curs.y = 0;
   selection_wh_updater(&wh);
   cr_expect_eq(wh.data.selection.selection, 2);
@@ -282,9 +281,10 @@ Test(nch, selection_clamps_without_border){
   delwin(wh.win);
 }
 
+
 Test(nch, selection_wraps_up_without_border){
   windowhandle wh = make_select(6, BORDER_OFF);
-  wh.flags = NCH_SELECTION_WRAP;
+  wh.flags |= (NCH_SCROLLABLE | NCH_SELECTION_WRAP);
   wh.curs.y = -1;
   selection_wh_updater(&wh);
   cr_expect_eq(wh.data.selection.selection, 2);

@@ -76,8 +76,8 @@ main (int argc, char * argv[]){
   windowhandle c1;
   init_wh(&c1, WH_SELECTION);
   c1.win = create_window(sy2,  sx2, my2/2, mx2);
-  c1.title = "SelectionBox";
-  c1.flags |= (NCH_SHOW_TITLE | NCH_ENABLE_MOUSE | NCH_SCROLLABLE);
+  c1.title = "Scrollable,Wrap,Mouse";
+  c1.flags |= (NCH_SCROLLABLE | NCH_SHOW_TITLE | NCH_SELECTION_WRAP | NCH_ENABLE_MOUSE);
   c1.data.selection = (selection_wh_data){
     .entries = sample_entries,
     .entries_count = sample_entries_count,
@@ -101,7 +101,8 @@ main (int argc, char * argv[]){
   windowhandle c3;
   init_wh(&c3, WH_BUFFER);
   c3.win = create_window(sy3, sx3 + mx2/2, my2/2, mx2/2);
-  c3.flags |= (NCH_DIM_INACTIVE | NCH_REVERSE_SCROLL | NCH_ENABLE_MOUSE);
+  c3.flags |= (NCH_SHOW_TITLE | NCH_DIM_INACTIVE | NCH_REVERSE_SCROLL | NCH_ENABLE_MOUSE);
+  c3.title = "Mouse,Scrollable,NoXScroll";
   c3.data.buffer = (buffer_wh_data){
         .contents = (char **)words2,
         .rin = 0,
@@ -109,6 +110,7 @@ main (int argc, char * argv[]){
         .rmax = words_count2,
         .cmax = find_max_len(words2, words_count2)
   };
+  c3.flags &= ~NCH_XSCROLLABLE;
 
 
   wh.data.container = (container_wh_data){
@@ -130,6 +132,7 @@ main (int argc, char * argv[]){
   mouse_event ev;
   for(;;){
     handles[active].updater(handles+active);
+    wh_focus(&handles[active]);
     doupdate();
 
     c = getch();
