@@ -344,6 +344,28 @@ static void check_horizontal(void (*update)(windowhandle *)){
   delwin(wh.win);
 }
 
+
+Test(nch, is_flagset){
+  windowhandle wh;
+  init_wh(&wh, WH_GENERIC);
+  cr_expect_eq(is_wh_flag_set(&wh, NCH_DEFAULT_FLAGS), 1);
+  cr_expect_eq(is_wh_flag_set(&wh, NCH_XSCROLLABLE), 0);
+  cr_expect_eq(is_wh_flag_set(&wh, NCH_SCROLLABLE), 0);
+  uint64_t not_enabled = ~NCH_DEFAULT_FLAGS;
+  cr_expect_eq(is_wh_flag_set(&wh, not_enabled), 0);
+}
+
+
+Test(nch, is_type){
+  windowhandle wh;
+  init_wh(&wh, WH_GENERIC);
+  cr_expect_eq(is_wh_type(&wh, WH_GENERIC), 1);
+  cr_expect_eq(is_wh_type(&wh, WH_BUFFER), 0);
+  cr_expect_eq(is_wh_type(&wh, WH_CONTAINER), 0);
+  cr_expect_eq(is_wh_type(&wh, WH_SELECTION), 0);
+}
+
+
 Test(nch, scrollable_draw)      { check_draw(buffer_wh_updater); }
 Test(nch, scrollable_vertical)  { check_vertical(buffer_wh_updater); }
 Test(nch, scrollable_horizontal){ check_horizontal(buffer_wh_updater); }

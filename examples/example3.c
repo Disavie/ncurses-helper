@@ -118,10 +118,18 @@ main (int argc, char * argv[]){
   b2.data.checkbutton.display_text = b2_text;
   b2.flags |= (NCH_SHOW_TITLE);
 
+  get_bottom_left_corner(&b2, &starty, &startx);
+  const char *b3_text = "This button has no border";
+  windowhandle b3;
+  init_wh(&b3, WH_CHECKBUTTON);
+  b3.win = create_window(starty,  startx, 1, width);
+  b3.border_type = BORDER_OFF;
+  b3.data.checkbutton.display_text = b3_text;
+
 
   container_of_buttons.data.container = (container_wh_data){
-    .children = (windowhandle []){b1, b2},
-    .children_count = 2,
+    .children = (windowhandle []){b1, b2, b3},
+    .children_count = 3,
   };
 
 

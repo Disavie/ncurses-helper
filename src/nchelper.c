@@ -173,9 +173,10 @@ checkbutton_wh_updater(windowhandle *wh){
   const int butthole_idx = strchr(button, ' ') - button; // <Haha worlds funniest name
   const char fill = wh->data.checkbutton.is_checked == 0 ? wh->data.checkbutton.empty_char : wh->data.checkbutton.filled_char;
   const char *display_text = wh->data.checkbutton.display_text != NULL ? wh->data.checkbutton.display_text : "";
+  const int text_width = width > strlen(button) ? width - strlen(button) : 0;
 
   mvwprintw(wh->win, border_offset, border_offset, button);
-  mvwprintw(wh->win, border_offset, strlen(button) + border_offset, "%.*s", width, display_text);
+  mvwprintw(wh->win, border_offset, strlen(button) + border_offset, "%.*s", text_width, display_text);
   mvwprintw(wh->win, border_offset, border_offset + butthole_idx, "%c", fill);
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
@@ -426,7 +427,7 @@ snap_cursor_to_click(windowhandle *wh, mouse_event ev){
     return;
   }
 
-  if(wh->type == WH_CONTAINER){
+  if(is_wh_type(wh, WH_CONTAINER)){
     container_wh_data *d = &wh->data.container;
     if(d->active_child < d->children_count){
       windowhandle *child = &d->children[d->active_child];
@@ -445,7 +446,7 @@ snap_cursor_to_click(windowhandle *wh, mouse_event ev){
 
 void
 scroll_wh(windowhandle *wh, int dy){
-  if(wh->type == WH_CONTAINER){
+  if(is_wh_type(wh, WH_CONTAINER)){
     scroll_wh(&wh->data.container.children[wh->data.container.active_child], dy);
     return;
   }
