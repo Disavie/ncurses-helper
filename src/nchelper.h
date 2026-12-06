@@ -118,7 +118,7 @@ typedef struct windowhandle{
  * Helper struct that houses all info need to bind a cursor inside a window
  */
 typedef struct{
-  const int64_t flags ;
+  const uint64_t flags ;
   const int border_offset;
   const int my; 
   const int mx; 

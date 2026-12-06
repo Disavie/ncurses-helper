@@ -179,7 +179,7 @@ bind_wh_cursor(binding_info_t *info){
   if(info->curs->y < info->border_offset){
     info->curs->y = info->border_offset;
     if(info->flags & NCH_SCROLLABLE){
-      if(info->rin > 0)
+      if(*info->rin > 0)
         (*info->rin)--;
       else if((info->flags & NCH_SELECTION_WRAP) != 0){
         (*info->rin) = MAX(info->rmax - height, 0);
@@ -247,7 +247,7 @@ void selection_wh_updater(windowhandle *wh){
     .cin = &d->cin,
     .curs = &wh->curs
   };
-  //bind_wh_cursor(&binfo);
+  bind_wh_cursor(&binfo);
 
   /*
   //Keep cursor in bounds
