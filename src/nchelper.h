@@ -243,6 +243,21 @@ void wh_apply_decorations(const windowhandle *wh);
  */
 void wh_focus(windowhandle *wh);
 
+
+/*
+ * See below
+ */
+static inline int is_wh_type(const windowhandle *wh, wh_type type){
+  return (wh->type == type);
+}
+
+/*
+ * See below
+ */
+static inline int is_wh_flag_set(const windowhandle *wh, const uint64_t flags){
+  return ((wh->flags & flags) != 0 );
+}
+
 /*
  *Initializes @wh with default values
  * sets the type to @type and inferences the updater based on the type
