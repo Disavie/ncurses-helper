@@ -22,9 +22,12 @@
 
 #define NCH_SELECTION_WRAP  (UINT64_C(1) << 32)
 
-#define NCH_DEFAULT_FLAGS           (NCH_SHOW_CURSOR | NCH_IS_VISIBLE)
-#define NCH_DEFAULT_BUFFER_FLAGS    (NCH_DEFAULT_FLAGS | NCH_SCROLLABLE | NCH_XSCROLLABLE)
-#define NCH_DEFAULT_SELECTION_FLAGS (NCH_DEFAULT_FLAGS | NCH_SCROLLABLE) & ~NCH_SHOW_CURSOR
+#define NCH_DEFAULT_FLAGS             (NCH_SHOW_CURSOR   | NCH_IS_VISIBLE)
+#define NCH_DEFAULT_BUFFER_FLAGS      (NCH_DEFAULT_FLAGS | NCH_SCROLLABLE | NCH_XSCROLLABLE)
+#define NCH_DEFAULT_SELECTION_FLAGS   (NCH_DEFAULT_FLAGS | NCH_SCROLLABLE) & ~NCH_SHOW_CURSOR
+#define NCH_DEFAULT_CONTAINER_FLAGS   (NCH_DEFAULT_FLAGS | NCH_SCROLLABLE | NCH_SCROLLABLE | NCH_ENABLE_MOUSE) & ~NCH_SHOW_CURSOR
+//#define NCH_DEFAULT_CHECKBUTTON_FLAGS (NCH_DEFAULT_FLAGS | NCH_ENABLE_MOUSE) & ~NCH_SHOW_CURSOR
+#define NCH_DEFAULT_CHECKBUTTON_FLAGS (NCH_DEFAULT_FLAGS | NCH_ENABLE_MOUSE)
 
 
 #define CTRL_C 0x3
@@ -59,6 +62,7 @@ typedef enum{
   WH_BUFFER,
   WH_SELECTION,
   WH_CONTAINER,
+  WH_CHECKBUTTON,
 }wh_type;
 
 
@@ -67,6 +71,19 @@ typedef enum{
   BORDER_ON,
   BORDER_TRANSPARENT,
 }border_type;
+
+typedef struct{
+  /*functionality*/
+  int is_checked; // <Is it currently checked
+  int is_enabled; // <Is the button allowed to be toggled?
+  int (*toggle)(windowhandle *wh);
+
+  /* [ ] display_text */
+  const char * display_text;
+  char filled_char;
+  char empty_char;
+
+}checkbutton_wh_data;
 
 typedef struct{
   windowhandle *children;
@@ -96,6 +113,7 @@ typedef union{
   buffer_wh_data buffer;
   selection_wh_data selection;
   container_wh_data container;
+  checkbutton_wh_data checkbutton;
 }generic_wh_data;
 
 
@@ -132,7 +150,6 @@ typedef struct{
  * Binds the cursor within the window
  * @return 0 if no params where altered (cursor was not bound. 
  * returns 1 if @rin, @cin, or @curs were altered
- * TODO RC right now is always 0
  */
 int bind_wh_cursor(binding_info_t *info);
 
@@ -257,7 +274,11 @@ static inline int is_wh_type(const windowhandle *wh, wh_type type){
 static inline int is_wh_flag_set(const windowhandle *wh, const uint64_t flags){
   return ((wh->flags & flags) != 0 );
 }
-
+/*
+ * if checkbutton is enabled, toggle it.
+ * return 0 on successful toggle, otherwise return 1
+ */
+int toggle_checkbutton(windowhandle *wh);
 /*
  *Initializes @wh with default values
  * sets the type to @type and inferences the updater based on the type
@@ -269,9 +290,11 @@ void init_wh(windowhandle *wh, wh_type type);
 void init_buffer_wh(windowhandle *wh);
 void init_selection_wh(windowhandle *wh);
 void init_container_wh(windowhandle *wh);
+void init_checkbutton_wh(windowhandle *wh);
 void selection_wh_updater(windowhandle *wh);
 void generic_wh_updater(windowhandle *wh);
 void buffer_wh_updater(windowhandle *wh);
 void fast_scrollable_wh_updater(windowhandle *wh); // ? Is shit need to fix
 void container_wh_updater(windowhandle *wh);
+void checkbutton_wh_updater(windowhandle *wh);
 #endif

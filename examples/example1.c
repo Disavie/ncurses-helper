@@ -1,3 +1,4 @@
+#include <assert.h>
 #include <ncurses.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -63,10 +64,11 @@ main (int argc, char * argv[]){
   static const int sx = 0;
   windowhandle wh;
   init_wh(&wh, WH_BUFFER);
+  assert(is_wh_flag_set(&wh, NCH_SHOW_CURSOR) == 1);
   wh.win = create_window(sy, sx, LINES/2, COLS/2);
   wh.type = WH_BUFFER;
-  wh.title = "Window 1";
-  wh.flags |= (NCH_ENABLE_MOUSE | NCH_SHOW_TITLE | NCH_REVERSE_SCROLL);
+  wh.title = "MouseEnable,ReverseScroll,ShowCursor";
+  wh.flags |= (NCH_ENABLE_MOUSE | NCH_SHOW_TITLE | NCH_REVERSE_SCROLL | NCH_SHOW_CURSOR);
   wh.data.buffer = (buffer_wh_data){
         .contents = (char **)words,
         .rin = 0,
@@ -85,8 +87,8 @@ main (int argc, char * argv[]){
     .type = WH_BUFFER,
     .border_type = BORDER_TRANSPARENT,
     .updater = buffer_wh_updater,
-    .flags = NCH_SHOW_TITLE | NCH_IS_VISIBLE,
-    .title = "window 2",
+    .flags = NCH_SHOW_TITLE | NCH_ENABLE_MOUSE |NCH_IS_VISIBLE | NCH_DIM_INACTIVE,
+    .title = "DimInactive",
     .curs = {0,0},
     .data = {
       .buffer = {
@@ -98,6 +100,7 @@ main (int argc, char * argv[]){
       }
     }
   };
+  assert(is_wh_flag_set(&wh2, NCH_ENABLE_MOUSE) == 1);
   wh2.updater(&wh2);
 
   const int sy3 = 0;
@@ -149,6 +152,7 @@ main (int argc, char * argv[]){
   mouse_event ev;
   for(;;){
     handles[active].updater(handles+active);
+    wh_focus(&handles[active]);
     doupdate();
 
     c = getch();

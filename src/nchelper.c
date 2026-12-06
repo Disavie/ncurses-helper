@@ -35,6 +35,9 @@ init_wh(windowhandle *wh, wh_type type){
     case WH_CONTAINER:
       init_container_wh(wh);
       break;
+    case WH_CHECKBUTTON:
+      init_checkbutton_wh(wh);
+      break;
     default:
       wh->updater = generic_wh_updater;
   }
@@ -55,14 +58,25 @@ init_selection_wh(windowhandle *wh){
 void
 init_container_wh(windowhandle *wh){
   wh->updater = container_wh_updater;
+  wh->flags = NCH_DEFAULT_CONTAINER_FLAGS;
 }
 
+void
+init_checkbutton_wh(windowhandle *wh){
+  wh->updater = checkbutton_wh_updater;
+  wh->data.checkbutton.toggle = toggle_checkbutton;
+  wh->flags = NCH_DEFAULT_CHECKBUTTON_FLAGS;
+  wh->data.checkbutton.is_enabled = 1;
+  wh->data.checkbutton.empty_char = ' ';
+  wh->data.checkbutton.filled_char = 'x';
+}
 void
 wh_focus(windowhandle *wh){
   while(wh->type == WH_CONTAINER)
     wh = &wh->data.container.children[wh->data.container.active_child];
 
   curs_set((wh->flags & NCH_SHOW_CURSOR) != 0);
+  //wattrset(wh->win,(wh->flags & NCH_DIM_INACTIVE) != 0);
   wmove(wh->win, wh->curs.y, wh->curs.x);
   wnoutrefresh(wh->win);
 }
@@ -70,8 +84,7 @@ wh_focus(windowhandle *wh){
 void
 wh_apply_decorations(const windowhandle *wh){
   curs_set(0);
-  int my, mx;
-  getmaxyx(wh->win,my, mx);
+  int mx = getmaxx(wh->win);
   if(wh->border_type == BORDER_ON)
     box(wh->win, 0, 0);
   if(wh->flags & NCH_SHOW_TITLE)
@@ -105,6 +118,7 @@ generic_wh_updater(windowhandle *wh){
   int border_offset = get_border_offset(wh);
   wh_apply_decorations(wh);
 
+  //TODO move below into a bind_wh_cursor call
   int width  = mx - (border_offset*2);
   int height = my - (border_offset*2);
   int right = border_offset + width - 1;
@@ -124,12 +138,53 @@ update_wh_group(windowhandle *group, size_t n){
   for(size_t i = 0; i < n; i++){
     group[i].updater(&group[i]);
   }
+}
 
+int
+toggle_checkbutton(windowhandle *wh){
+  // I should add more of these but 
+  //honestly I'm too lazy to go back 
+  //and assert these for all my updaters
+  //
+  //fuck okay fine I'll do it
+  assert(is_wh_type(wh, WH_CHECKBUTTON) == 1); 
+  if(!(wh->data.checkbutton.is_enabled)){
+    return 1;
+  }
+  wh->data.checkbutton.is_checked = (wh->data.checkbutton.is_checked) != 0 ? 0 : 1;
+  return 0;
 }
 
 
 void
+checkbutton_wh_updater(windowhandle *wh){
+  static const char *const button = "[ ]";
+
+  assert(is_wh_type(wh, WH_CHECKBUTTON) == 1);
+  selection_wh_data *d = (selection_wh_data *)&wh->data;
+  werase(wh->win);
+  int my, mx;
+  getmaxyx(wh->win,my, mx);
+  int border_offset = get_border_offset(wh);
+  wh_apply_decorations(wh);
+
+  const int width  = mx - (border_offset*2);
+  const int height = my - (border_offset*2);
+  const int butthole_idx = strchr(button, ' ') - button; // <Haha worlds funniest name
+  const char fill = wh->data.checkbutton.is_checked == 0 ? wh->data.checkbutton.empty_char : wh->data.checkbutton.filled_char;
+  const char *display_text = wh->data.checkbutton.display_text != NULL ? wh->data.checkbutton.display_text : "";
+
+  mvwprintw(wh->win, border_offset, border_offset, button);
+  mvwprintw(wh->win, border_offset, strlen(button) + border_offset, "%.*s", width, display_text);
+  mvwprintw(wh->win, border_offset, border_offset + butthole_idx, "%c", fill);
+
+  wmove(wh->win, wh->curs.y, wh->curs.x);
+  queue_wh_if_visible(wh);
+}
+
+void
 container_wh_updater(windowhandle *wh){
+  assert(is_wh_type(wh, WH_CONTAINER) == 1);
   container_wh_data *d = (container_wh_data *)&wh->data;
   werase(wh->win);
 
@@ -154,21 +209,8 @@ container_wh_updater(windowhandle *wh){
 
 int
 bind_wh_cursor(binding_info_t *info){
-
-  int rc = 0;
-  /*
-     typedef struct{
-     const uint64_t flags ;
-     const int border_offset;
-     const int my; 
-     const int mx; 
-     const int rmax; 
-     const int cmax; 
-     int *rin; 
-     int *cin; 
-     cursor *curs; 
-     }binding_info_t;
-     */
+  binding_info_t cpy = {0};
+  memcpy(&cpy, info, sizeof(binding_info_t));
 
   const int width = info->mx - (info->border_offset *2);
   const int height = info->my - (info->border_offset *2);
@@ -211,19 +253,18 @@ bind_wh_cursor(binding_info_t *info){
     info->curs->x = right;
   }
 
-  return rc;
+  return memcmp(&cpy, info, sizeof(binding_info_t));
 }
 
 
 void selection_wh_updater(windowhandle *wh){
+  assert(is_wh_type(wh, WH_SELECTION) == 1);
   selection_wh_data *d = (selection_wh_data *)&wh->data;
   werase(wh->win);
   int my, mx;
   getmaxyx(wh->win,my, mx);
   int border_offset = get_border_offset(wh);
   wh_apply_decorations(wh);
-
-  const uint64_t flags = wh->flags;
 
   int width  = mx - (border_offset*2);
   int height = my - (border_offset*2);
@@ -260,7 +301,7 @@ void selection_wh_updater(windowhandle *wh){
 
 void
 buffer_wh_updater(windowhandle *wh){
-
+  assert(is_wh_type(wh, WH_BUFFER) == 1);
   buffer_wh_data *d = (buffer_wh_data *)&wh->data;
   werase(wh->win);
 

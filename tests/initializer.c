@@ -71,10 +71,18 @@ Test(init, basic_container){
   init_wh(&wh, WH_CONTAINER);
   cr_expect_eq(wh.updater, container_wh_updater);
   cr_expect_eq(wh.type, WH_CONTAINER);
-  cr_expect_eq(wh.flags, NCH_DEFAULT_FLAGS);
+  cr_expect_eq(wh.flags, NCH_DEFAULT_CONTAINER_FLAGS);
   cr_expect_eq(wh.border_type, BORDER_ON);
 }
 
+Test(init, basic_checkbutton){
+  windowhandle wh;
+  init_wh(&wh, WH_CHECKBUTTON);
+  cr_expect_eq(wh.updater, checkbutton_wh_updater);
+  cr_expect_eq(wh.type, WH_CHECKBUTTON);
+  cr_expect_eq(wh.flags, NCH_DEFAULT_CHECKBUTTON_FLAGS);
+  cr_expect_eq(wh.border_type, BORDER_ON);
+}
 
 
 Test(nch, corners){
