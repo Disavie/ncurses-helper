@@ -196,6 +196,14 @@ main (int argc, char * argv[]){
       case 'l': handles[active].curs.x++; break;
       case 'j': handles[active].curs.y++; break;
       case 'k': handles[active].curs.y--; break;
+      case KEY_BACKSPACE:
+                {
+                  windowhandle *awh = get_focused_leaf(&handles[active]);
+                  if(is_wh_type(awh, WH_INPUT)){
+                    delete_to_input_wh(awh);
+                  }
+                  break;
+                }
       case KEY_MOUSE:
                 if(getmouse(&ev) == OK){
                   int rc = find_mouse_event_window(handles, len, ev);
@@ -203,11 +211,11 @@ main (int argc, char * argv[]){
                   windowhandle *awh = &handles[active];
                   if(ev.bstate == BUTTON1_PRESSED || ev.bstate == BUTTON1_CLICKED){
                     //Find the child that was clicked inside the container
-                    while(is_wh_type(awh, WH_CONTAINER)){
-                      awh = &awh->data.container.children[awh->data.container.active_child];
-                    }
+                    windowhandle *awh = get_focused_leaf(&handles[active]);
                     if(is_wh_type(awh, WH_CHECKBUTTON)){
-                      awh->data.checkbutton.toggle(awh);
+                      toggle_checkbutton(awh);
+                      //Alternatively, you may do this
+                      //awh->data.checkbutton.toggle(awh); 
                     }
                     snap_cursor_to_click(&handles[active], ev);
                   }
@@ -217,7 +225,14 @@ main (int argc, char * argv[]){
                     scroll_wh(&handles[active], -1);
                   }
                 }
-      default:;
+                break;
+      default:
+                {
+                  windowhandle *awh = get_focused_leaf(&handles[active]);
+                  if(is_wh_type(awh, WH_INPUT)){
+                    write_to_input_wh(awh, c);
+                  }
+                }
     }
   }
 exit_loop:

@@ -47,6 +47,9 @@
 #define KEY_ENTER '\n'
 #endif
 
+/* There is a TABSIZE in ncurses library */
+#define TABWIDTH 4 // <Replace tabs with n spaces
+#define INPUT_MAX 256
 
 
 typedef struct windowhandle windowhandle;
@@ -76,10 +79,10 @@ typedef enum{
 }border_type;
 
 typedef struct{
-  char *input;
-  size_t len;
+  char *input;              //upon init this gets malloc'd instantly, must be freed
   const char *default_text; //Text shown (in dim) when there is no input
   int32_t cin;
+  void (*write)(windowhandle *wh, int ch);
 }input_wh_data;
 
 typedef struct{
@@ -290,11 +293,23 @@ static inline int is_wh_type(const windowhandle *wh, wh_type type){
 static inline int is_wh_flag_set(const windowhandle *wh, const uint64_t flags){
   return ((wh->flags & flags) != 0 );
 }
+
+/*
+ * returns a pointer to the focused child in @wh
+ * wh must be a container type
+ */
+windowhandle * get_focused_leaf(windowhandle *wh);
 /*
  * if checkbutton is enabled, toggle it.
  * return 0 on successful toggle, otherwise return 1
  */
 int toggle_checkbutton(windowhandle *wh);
+
+/*
+ * writes the the thingymajig, you get it
+ */
+void write_to_input_wh(windowhandle *wh, int ch);
+void delete_to_input_wh(windowhandle *wh);
 /*
  *Initializes @wh with default values
  * sets the type to @type and inferences the updater based on the type
@@ -324,4 +339,20 @@ void container_wh_updater(windowhandle *wh);
 void checkbutton_wh_updater(windowhandle *wh);
 void input_wh_updater(windowhandle *wh);
 void textarea_wh_updater(windowhandle *wh);
+
+
+//TODO
+/*
+ * Deletes the @wh->win
+ * If any of the wh->data.<type> contains malloc'd data
+ * that stuff also gets freed (hopefully...)
+ *
+ */
+void delete_wh(windowhandle *wh, wh_type type);
+void delete_buffer_wh(windowhandle *wh);
+void delete_selection_wh(windowhandle *wh);
+void delete_container_wh(windowhandle *wh);
+void delete_checkbutton_wh(windowhandle *wh);
+void delete_input_wh(windowhandle *wh);
+void delete_textarea_wh(windowhandle *wh);
 #endif

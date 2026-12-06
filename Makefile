@@ -1,7 +1,8 @@
 CC     = cc
 #CFLAGS = -std=c99 -Wall -Wno-deprecated-declarations
-CFLAGS = -std=c99 -Wall -Wno-deprecated-declarations -g -Isrc
-LDLIBS = -lncurses
+CFLAGS = -std=c99 -Wall -Wno-deprecated-declarations -g -Isrc -fsanitize=address
+LDLIBS = -lasan -lncurses
+#LDLIBS = -lncurses
 TEST_LDLIBS = -lcriterion
 SRC      = src/nchelper.c src/nchelper.h
 BIND     = bin/

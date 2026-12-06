@@ -1,5 +1,6 @@
 #include <ncurses.h>
 #include <stdint.h>
+#include <stdlib.h>
 #include <unistd.h>
 #include <assert.h>
 
@@ -82,6 +83,8 @@ init_input_wh(windowhandle *wh){
   wh->updater = input_wh_updater;
   wh->flags = NCH_DEFAULT_INPUT_FLAGS;
   wh->data.input.default_text = "";
+  wh->data.input.input = (char *)calloc(1, 1);
+  wh->data.input.write = write_to_input_wh;
 }
 
 void
@@ -157,6 +160,43 @@ toggle_checkbutton(windowhandle *wh){
   return 0;
 }
 
+static void 
+expand_tab(char *dest){
+  //TODO
+  /*
+  int i = 0;
+  while(i < TABSIZE){
+    snprintf(dest, INPUT_MAX * sizeof(char), " ");
+  }
+  */
+}
+
+void
+delete_to_input_wh(windowhandle *wh){
+  assert(is_wh_type(wh, WH_INPUT));
+  char *input = wh->data.input.input;
+  size_t length = input != NULL ? strlen(input) : 0;
+  if(length == 0) return;
+  input[length-1] = 0;
+}
+
+void
+write_to_input_wh(windowhandle *wh, int ch){
+  assert(is_wh_type(wh, WH_INPUT));
+  char *input = wh->data.input.input;
+  size_t length = input != NULL ? strlen(input) : 0;
+
+  char *r = (char *)realloc(input, sizeof(char) * (2 + length));
+  if(r == NULL || r == 0){
+    endwin();
+    perror("realloc");
+    exit(EXIT_FAILURE);
+  }
+  r[length] = (char)ch;
+  r[length + 1] = 0;
+  wh->data.input.input = r;
+}
+
 
 void
 input_wh_updater(windowhandle *wh){
@@ -172,11 +212,10 @@ input_wh_updater(windowhandle *wh){
   //This shit is not allowed to be verically scrollable
   assert(is_wh_flag_set(wh, NCH_SCROLLABLE) == 0);
 
-  int width  = mx - (border_offset*2);
-  int height = my - (border_offset*2);
+  const int width  = mx - (border_offset*2);
+  const int height = my - (border_offset*2);
   int rin = 0;
-  const char *line = d->input != NULL ? d->input : d->default_text;
-
+  const char *line = (d->input != NULL && (strcmp(d->input,"") != 0)) ? d->input : d->default_text;
   binding_info_t binfo = {
     .flags = wh->flags,
     .border_offset = border_offset,
@@ -190,13 +229,11 @@ input_wh_updater(windowhandle *wh){
   };
 
   bind_wh_cursor(&binfo);
-  if(line == d->default_text){
+  if(line == d->default_text)
     wattron(wh->win, A_DIM);
-  } else{
-    wattroff(wh->win, A_DIM);
-  }
   int start = MIN((int)d->cin, (int)strlen(line));
   mvwprintw(wh->win, border_offset, border_offset, "%-*.*s", width, width, line + start);
+  wattroff(wh->win, A_DIM);
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
   queue_wh_if_visible(wh);
@@ -538,4 +575,12 @@ scroll_wh(windowhandle *wh, int dy){
   int height = getmaxy(wh->win) - 2 * get_border_offset(wh);
   int max = MAX(count - height, 0);
   *rin = MAX(0, MIN(*rin + dy, max));
+}
+
+windowhandle *
+get_focused_leaf(windowhandle *wh){
+  assert(is_wh_type(wh, WH_CONTAINER) == 1);
+  while(is_wh_type(wh, WH_CONTAINER))
+    wh = &wh->data.container.children[wh->data.container.active_child];
+  return wh;
 }
