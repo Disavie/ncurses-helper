@@ -40,7 +40,7 @@ Test(init, basic_init){
 Test(init, scrollable_init){
   windowhandle wh;
   init_wh(&wh, WH_BUFFER);
-  cr_expect_eq(wh.updater, scrollable_wh_updater);
+  cr_expect_eq(wh.updater, buffer_wh_updater);
   cr_expect_eq(wh.type, WH_BUFFER);
   cr_expect_eq(wh.flags, NCH_DEFAULT_BUFFER_FLAGS);
   cr_expect_eq(wh.border_type, BORDER_ON);

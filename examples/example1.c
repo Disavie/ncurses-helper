@@ -84,7 +84,7 @@ main (int argc, char * argv[]){
     .win = w,
     .type = WH_BUFFER,
     .border_type = BORDER_TRANSPARENT,
-    .updater = scrollable_wh_updater,
+    .updater = buffer_wh_updater,
     .flags = NCH_SHOW_TITLE | NCH_IS_VISIBLE,
     .title = "window 2",
     .curs = {0,0},

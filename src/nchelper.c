@@ -15,6 +15,7 @@ init_wh(windowhandle *wh, wh_type type){
   wh->border_type = BORDER_ON;
   wh->curs = (cursor){0, 0};
   wh->flags = NCH_DEFAULT_FLAGS;
+  wh->data = (generic_wh_data){0};
 
   wh->type = type;
   switch(type){
@@ -34,7 +35,7 @@ init_wh(windowhandle *wh, wh_type type){
 
 void
 init_buffer_wh(windowhandle *wh){
-  wh->updater = scrollable_wh_updater;
+  wh->updater = buffer_wh_updater;
   wh->flags = NCH_DEFAULT_BUFFER_FLAGS;
 }
 
@@ -137,30 +138,48 @@ void selection_wh_updater(windowhandle *wh){
   int my, mx;
   getmaxyx(wh->win,my, mx);
 
-
   int border_offset = get_border_offset(wh);
   wh_apply_decorations(wh);
   int wrap = (wh->flags & NCH_SELECTION_WRAP) != 0;
 
   int width  = mx - (border_offset*2);
   int height = my - (border_offset*2);
-  int bottom = border_offset + MIN(height, d->entries_count) - 1;
+  int bottom = border_offset + MAX(MIN(height, d->entries_count), 1) - 1;
+  int right = border_offset + width - 1;
+  int count = d->entries_count;
 
   //Keep cursor in bounds
   if(wh->curs.y < border_offset){
-    if(wrap) wh->curs.y = bottom;
-    else wh->curs.y = border_offset;
+    wh->curs.y = border_offset;
+    if(d->rin > 0) d->rin--;
+    else if(wrap){
+      d->rin = MAX(count - height, 0);
+      wh->curs.y = bottom;
+    }
   } else if(wh->curs.y > bottom){
-    if(wrap) wh->curs.y = border_offset;
-    else wh->curs.y = bottom;
+    wh->curs.y = bottom;
+    if(d->rin + height < count) d->rin++;
+    else if(wrap){
+      d->rin = 0;
+      wh->curs.y = border_offset;
+    }
   }
 
-  d->selection = wh->curs.y - border_offset;
+  if(wh->curs.x < border_offset){
+    if(d->cin > 0) d->cin--;
+    wh->curs.x = border_offset;
+  } else if(wh->curs.x > right){
+    if(d->cin + width < d->cmax) d->cin++;
+    wh->curs.x = right;
+  }
 
-  for(int i = 0; i < d->entries_count && i < height; i++){
+  d->selection = d->rin + wh->curs.y - border_offset;
+
+  for(int row = 0; row < height && d->rin + row < count; row++){
+    int i = d->rin + row;
     const char *line = d->entries[i];
     if(d->selection == i) wattron(wh->win, A_REVERSE);
-    mvwprintw(wh->win, i + border_offset, border_offset, "%-*.*s", width, width, line);
+    mvwprintw(wh->win, row + border_offset, border_offset, "%-*.*s", width, width, line);
     wattroff(wh->win, A_REVERSE);
 
   }
@@ -170,7 +189,7 @@ void selection_wh_updater(windowhandle *wh){
 }
 
 void
-scrollable_wh_updater(windowhandle *wh){
+buffer_wh_updater(windowhandle *wh){
 
   buffer_wh_data *d = (buffer_wh_data *)&wh->data;
   werase(wh->win);
@@ -322,15 +341,32 @@ snap_cursor_to_click(windowhandle *wh, mouse_event ev){
   wh->curs.x = ev.x;
 }
 
-
 void
-scroll_wh(windowhandle *wh, int d){
-  if(wh->type == WH_CONTAINER)
-    scroll_wh(&wh->data.container.children[wh->data.container.active_child], d);
-  if(wh->type != WH_BUFFER) return;
-  if(wh->flags & NCH_REVERSE_SCROLL) d*=-1;
-  int rin = wh->data.buffer.rin + d;
-  //Bounds check the rin
-  if(rin >= 0 && rin < wh->data.buffer.rmax)
-    wh->data.buffer.rin = rin;
+scroll_wh(windowhandle *wh, int dy){
+  if(wh->type == WH_CONTAINER){
+    scroll_wh(&wh->data.container.children[wh->data.container.active_child], dy);
+    return;
+  }
+  if(!(wh->flags & NCH_SCROLLABLE)) return;
+
+  if(wh->flags & NCH_REVERSE_SCROLL) dy *= -1;
+
+  int32_t *rin;
+  int count;
+  switch(wh->type){
+    case WH_BUFFER:
+      rin = &wh->data.buffer.rin;
+      count = wh->data.buffer.rmax;
+      break;
+    case WH_SELECTION:
+      rin = &wh->data.selection.rin;
+      count = (int)wh->data.selection.entries_count;
+      break;
+    default:
+      return;
+  }
+
+  int height = getmaxy(wh->win) - 2 * get_border_offset(wh);
+  int max = MAX(count - height, 0);
+  *rin = MAX(0, MIN(*rin + dy, max));
 }

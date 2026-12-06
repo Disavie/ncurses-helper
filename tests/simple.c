@@ -42,6 +42,7 @@ static windowhandle make_wh(int y, int x, int h, int w){
 static windowhandle make_scroll(char **lines, int count, int h, int w, int cmax){
   windowhandle wh = make_wh(0, 0, h, w);
   wh.type = WH_BUFFER;
+  wh.flags = NCH_DEFAULT_BUFFER_FLAGS;
   wh.data.buffer.contents = lines;
   wh.data.buffer.rmax = count;
   wh.data.buffer.cmax = cmax;
@@ -51,6 +52,7 @@ static windowhandle make_scroll(char **lines, int count, int h, int w, int cmax)
 static windowhandle make_select(int h, border_type border){
   windowhandle wh = make_wh(0, 0, h, 20);
   wh.type = WH_SELECTION;
+  wh.flags = NCH_DEFAULT_SELECTION_FLAGS;
   wh.border_type = border;
   wh.data.selection.entries = items;
   wh.data.selection.entries_count = 3;
@@ -167,7 +169,7 @@ Test(nch, find_window){
 
 Test(nch, scroll_moves_contents){
   windowhandle wh = make_scroll(rows, 10, 3, 20, 20);
-  wh.flags = NCH_ENABLE_MOUSE;
+  wh.flags |= NCH_ENABLE_MOUSE;
   scroll_wh(&wh, 3);
   cr_expect_eq(wh.data.buffer.rin, 3);
   scroll_wh(&wh, -2);
@@ -182,15 +184,15 @@ Test(nch, scroll_stays_in_bounds){
   scroll_wh(&wh, -1);
   cr_expect_eq(wh.data.buffer.rin, 0);
   scroll_wh(&wh, 10);
+  cr_expect_eq(wh.data.buffer.rin, 7);
+  scroll_wh(&wh, -100);
   cr_expect_eq(wh.data.buffer.rin, 0);
-  scroll_wh(&wh, 9);
-  cr_expect_eq(wh.data.buffer.rin, 9);
   delwin(wh.win);
 }
 
 Test(nch, scroll_reversed){
   windowhandle wh = make_scroll(rows, 10, 3, 20, 20);
-  wh.flags = NCH_REVERSE_SCROLL;
+  wh.flags |= NCH_REVERSE_SCROLL;
   wh.data.buffer.rin = 5;
   scroll_wh(&wh, 2);
   cr_expect_eq(wh.data.buffer.rin, 3);
@@ -208,9 +210,9 @@ Test(nch, scroll_ignores_other_types){
 
 Test(nch, scroll_then_update_keeps_position){
   windowhandle wh = make_scroll(rows, 10, 3, 20, 20);
-  wh.flags = NCH_ENABLE_MOUSE;
+  wh.flags |= NCH_ENABLE_MOUSE;
   scroll_wh(&wh, 3);
-  scrollable_wh_updater(&wh);
+  buffer_wh_updater(&wh);
   cr_expect_eq(wh.curs.y, 0);
   cr_expect_eq(wh.data.buffer.rin, 3);
   delwin(wh.win);
@@ -342,9 +344,9 @@ static void check_horizontal(void (*update)(windowhandle *)){
   delwin(wh.win);
 }
 
-Test(nch, scrollable_draw)      { check_draw(scrollable_wh_updater); }
-Test(nch, scrollable_vertical)  { check_vertical(scrollable_wh_updater); }
-Test(nch, scrollable_horizontal){ check_horizontal(scrollable_wh_updater); }
+Test(nch, scrollable_draw)      { check_draw(buffer_wh_updater); }
+Test(nch, scrollable_vertical)  { check_vertical(buffer_wh_updater); }
+Test(nch, scrollable_horizontal){ check_horizontal(buffer_wh_updater); }
 Test(nch, fast_draw)            { check_draw(fast_scrollable_wh_updater); }
 Test(nch, fast_vertical)        { check_vertical(fast_scrollable_wh_updater); }
 Test(nch, fast_horizontal)      { check_horizontal(fast_scrollable_wh_updater); }

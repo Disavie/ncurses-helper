@@ -42,32 +42,43 @@ Test(border, offsets){
   cr_expect_eq(get_border_offset(&wh), 1);
 }
 
-Test(scroll, moves_rin){
-  windowhandle wh;
+
+TestSuite(scroll, .init = setup, .fini = teardown);
+
+static windowhandle make_buffer(void){
+  windowhandle wh = {0};
   init_wh(&wh, WH_BUFFER);
+  wh.win = newwin(5, 20, 0, 0);  
+  cr_assert_not_null(wh.win);
   wh.data.buffer = (buffer_wh_data){ .rmax = 10 };
+  return wh;
+}
+
+Test(scroll, moves_rin){
+  windowhandle wh = make_buffer();
 
   scroll_wh(&wh, 3);
   cr_expect_eq(wh.data.buffer.rin, 3);
 
   scroll_wh(&wh, -2);
   cr_expect_eq(wh.data.buffer.rin, 1);
+  delwin(wh.win);
 }
 
 Test(scroll, stays_in_bounds){
-  windowhandle wh;
-  init_wh(&wh, WH_BUFFER);
-  wh.data.buffer = (buffer_wh_data){ .rmax = 10 };
+  windowhandle wh = make_buffer();
 
   scroll_wh(&wh, -1);
   cr_expect_eq(wh.data.buffer.rin, 0);
 
   scroll_wh(&wh, 10);
-  cr_expect_eq(wh.data.buffer.rin, 0);
+  cr_expect_eq(wh.data.buffer.rin, 7);
+  delwin(wh.win);
 }
 
 Test(scroll, reversed){
   windowhandle wh;
+  wh.win = newwin(5, 20, 0, 0);
   init_wh(&wh, WH_BUFFER);
   wh.flags |= NCH_REVERSE_SCROLL;
   wh.data.buffer = (buffer_wh_data){ .rin = 5, .rmax = 10 };
@@ -77,7 +88,7 @@ Test(scroll, reversed){
 }
 
 Test(scroll, container_scrolls_active_child){
-  windowhandle kid;
+  windowhandle kid = make_buffer();
   init_wh(&kid, WH_BUFFER);
   kid.data.buffer = (buffer_wh_data){ .rmax = 10 };
 

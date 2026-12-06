@@ -74,9 +74,13 @@ typedef struct{
 }container_wh_data;
 
 typedef struct{
-  uint8_t selection;
+  uint32_t selection;
   char **entries; 
   uint32_t entries_count;
+  int32_t cmax;
+  int32_t rin ;
+  int32_t cin;
+
 }selection_wh_data;
 
 typedef struct{
@@ -224,7 +228,7 @@ void init_selection_wh(windowhandle *wh);
 void init_container_wh(windowhandle *wh);
 void selection_wh_updater(windowhandle *wh);
 void generic_wh_updater(windowhandle *wh);
-void scrollable_wh_updater(windowhandle *wh);
+void buffer_wh_updater(windowhandle *wh);
 void fast_scrollable_wh_updater(windowhandle *wh); // ? Is shit need to fix
 void container_wh_updater(windowhandle *wh);
 #endif

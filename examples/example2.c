@@ -77,12 +77,13 @@ main (int argc, char * argv[]){
   init_wh(&c1, WH_SELECTION);
   c1.win = create_window(sy2,  sx2, my2/2, mx2);
   c1.title = "SelectionBox";
-  c1.flags |= (NCH_SHOW_TITLE | NCH_ENABLE_MOUSE);
+  c1.flags |= (NCH_SHOW_TITLE | NCH_ENABLE_MOUSE | NCH_SCROLLABLE);
   c1.data.selection = (selection_wh_data){
     .entries = sample_entries,
     .entries_count = sample_entries_count,
     .selection = 0,
-  };
+    .cmax = find_max_len(sample_entries, sample_entries_count),
+ };
 
 
   int sy3, sx3;
