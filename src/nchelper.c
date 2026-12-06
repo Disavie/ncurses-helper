@@ -161,23 +161,27 @@ checkbutton_wh_updater(windowhandle *wh){
   static const char *const button = "[ ]";
 
   assert(is_wh_type(wh, WH_CHECKBUTTON) == 1);
-  selection_wh_data *d = (selection_wh_data *)&wh->data;
+  checkbutton_wh_data *d = (checkbutton_wh_data *)&wh->data;
   werase(wh->win);
   int my, mx;
   getmaxyx(wh->win,my, mx);
   int border_offset = get_border_offset(wh);
   wh_apply_decorations(wh);
+  if(d->is_enabled)wattroff(wh->win, A_DIM);
+  else wattron(wh->win, A_DIM);
+
 
   const int width  = mx - (border_offset*2);
   const int height = my - (border_offset*2);
-  const int butthole_idx = strchr(button, ' ') - button; // <Haha worlds funniest name
-  const char fill = wh->data.checkbutton.is_checked == 0 ? wh->data.checkbutton.empty_char : wh->data.checkbutton.filled_char;
-  const char *display_text = wh->data.checkbutton.display_text != NULL ? wh->data.checkbutton.display_text : "";
+  const int butt_hole_idx = strchr(button, ' ') - button; // <Haha worlds funniest name
+  const char fill = d->is_checked == 0 ? d->empty_char : d->filled_char;
+  const char *display_text = d->display_text != NULL ? d->display_text : "";
   const int text_width = width > strlen(button) ? width - strlen(button) : 0;
+  //Note to self I should probably get into the habit of marking things that can be const as const
 
   mvwprintw(wh->win, border_offset, border_offset, button);
   mvwprintw(wh->win, border_offset, strlen(button) + border_offset, "%.*s", text_width, display_text);
-  mvwprintw(wh->win, border_offset, border_offset + butthole_idx, "%c", fill);
+  mvwprintw(wh->win, border_offset, border_offset + butt_hole_idx, "%c", fill);
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
   queue_wh_if_visible(wh);
@@ -253,7 +257,6 @@ bind_wh_cursor(binding_info_t *info){
         (*info->cin)++;
     info->curs->x = right;
   }
-
   return memcmp(&cpy, info, sizeof(binding_info_t));
 }
 

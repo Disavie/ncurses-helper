@@ -132,6 +132,21 @@ main (int argc, char * argv[]){
     .children_count = 3,
   };
 
+  get_bottom_left_corner(&b3, &starty, &startx);
+  const char *b4_text = "This button is disabled";
+  windowhandle b4;
+  init_wh(&b4, WH_CHECKBUTTON);
+  b4.data.checkbutton.is_enabled = 0;
+  b4.win = create_window(starty,  startx, 1, width);
+  b4.border_type = BORDER_OFF;
+  b4.data.checkbutton.display_text = b4_text;
+
+
+  container_of_buttons.data.container = (container_wh_data){
+    .children = (windowhandle []){b1, b2, b3, b4},
+    .children_count = 4,
+  };
+
 
   get_top_right_corner(&container_of_buttons, &starty, &startx);
   windowhandle scrollable_buffer;
