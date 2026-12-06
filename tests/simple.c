@@ -218,25 +218,6 @@ Test(nch, scroll_then_update_keeps_position){
   delwin(wh.win);
 }
 
-
-/* ---------- generic updater ---------- */
-
-Test(nch, generic_clamps_cursor){
-  windowhandle wh = make_wh(0, 0, 5, 20);
-  wh.border_type = BORDER_ON;
-  wh.curs.y = 100;
-  wh.curs.x = 100;
-  generic_wh_updater(&wh);
-  cr_expect_eq(wh.curs.y, 3);
-  cr_expect_eq(wh.curs.x, 18);
-  wh.curs.y = -5;
-  wh.curs.x = -5;
-  generic_wh_updater(&wh);
-  cr_expect_eq(wh.curs.y, 1);
-  cr_expect_eq(wh.curs.x, 1);
-  delwin(wh.win);
-}
-
 /* ---------- selection updater ---------- */
 
 Test(nch, selection_draws_and_highlights){

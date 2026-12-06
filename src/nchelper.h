@@ -22,11 +22,13 @@
 
 #define NCH_SELECTION_WRAP  (UINT64_C(1) << 32)
 
-#define NCH_DEFAULT_FLAGS             (NCH_SHOW_CURSOR   | NCH_IS_VISIBLE)
-#define NCH_DEFAULT_BUFFER_FLAGS      (NCH_DEFAULT_FLAGS | NCH_SCROLLABLE | NCH_XSCROLLABLE)
+#define NCH_DEFAULT_FLAGS             (NCH_SHOW_CURSOR    | NCH_IS_VISIBLE)
+#define NCH_DEFAULT_BUFFER_FLAGS      (NCH_DEFAULT_FLAGS  | NCH_SCROLLABLE | NCH_XSCROLLABLE)
 #define NCH_DEFAULT_SELECTION_FLAGS   ((NCH_DEFAULT_FLAGS | NCH_SCROLLABLE) & ~NCH_SHOW_CURSOR)
-#define NCH_DEFAULT_CONTAINER_FLAGS   ((NCH_DEFAULT_FLAGS | NCH_SCROLLABLE | NCH_SCROLLABLE | NCH_ENABLE_MOUSE) & ~NCH_SHOW_CURSOR)
 #define NCH_DEFAULT_CHECKBUTTON_FLAGS ((NCH_DEFAULT_FLAGS | NCH_ENABLE_MOUSE) & ~NCH_SHOW_CURSOR)
+#define NCH_DEFAULT_CONTAINER_FLAGS   ((NCH_DEFAULT_FLAGS | NCH_SCROLLABLE | NCH_SCROLLABLE | NCH_ENABLE_MOUSE) & ~NCH_SHOW_CURSOR)
+#define NCH_DEFAULT_INPUT_FLAGS       (NCH_DEFAULT_FLAGS  | NCH_ENABLE_MOUSE)
+#define NCH_DEFAULT_TEXTAREA_FLAGS    (NCH_DEFAULT_FLAGS  | NCH_ENABLE_MOUSE | NCH_SCROLLABLE | NCH_XSCROLLABLE)
 
 
 #define CTRL_C 0x3
@@ -62,6 +64,8 @@ typedef enum{
   WH_SELECTION,
   WH_CONTAINER,
   WH_CHECKBUTTON,
+  WH_INPUT,           //analogous (thats spelled wrong) to html input (single line)
+  WH_TEXTAREA         //analogus(?) textarea where it is multi-lines
 }wh_type;
 
 
@@ -72,13 +76,23 @@ typedef enum{
 }border_type;
 
 typedef struct{
+  char *input;
+  size_t len;
+  const char *default_text; //Text shown (in dim) when there is no input
+}input_wh_data;
+
+typedef struct{
+  //TODO
+}textarea_wh_data;
+
+typedef struct{
   /*functionality*/
   int is_checked; // <Is it currently checked
   int is_enabled; // <Is the button allowed to be toggled?
   int (*toggle)(windowhandle *wh);
 
   /* [ ] display_text */
-  const char * display_text;
+  const char *display_text;
   char filled_char;
   char empty_char;
 
@@ -113,6 +127,8 @@ typedef union{
   selection_wh_data selection;
   container_wh_data container;
   checkbutton_wh_data checkbutton;
+  input_wh_data input;
+  textarea_wh_data textarea;
 }generic_wh_data;
 
 
@@ -290,10 +306,14 @@ void init_buffer_wh(windowhandle *wh);
 void init_selection_wh(windowhandle *wh);
 void init_container_wh(windowhandle *wh);
 void init_checkbutton_wh(windowhandle *wh);
+void init_input_wh(windowhandle *wh);
+void init_textarea_wh(windowhandle *wh);
 void selection_wh_updater(windowhandle *wh);
 void generic_wh_updater(windowhandle *wh);
 void buffer_wh_updater(windowhandle *wh);
 void fast_scrollable_wh_updater(windowhandle *wh); // ? Is shit need to fix
 void container_wh_updater(windowhandle *wh);
 void checkbutton_wh_updater(windowhandle *wh);
+void input_wh_updater(windowhandle *wh);
+void textarea_wh_updater(windowhandle *wh);
 #endif

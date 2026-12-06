@@ -38,6 +38,12 @@ init_wh(windowhandle *wh, wh_type type){
     case WH_CHECKBUTTON:
       init_checkbutton_wh(wh);
       break;
+    case WH_INPUT:
+      init_input_wh(wh);
+      break;
+    case WH_TEXTAREA:
+      init_input_wh(wh);
+      break;
     default:
       wh->updater = generic_wh_updater;
   }
@@ -70,6 +76,21 @@ init_checkbutton_wh(windowhandle *wh){
   wh->data.checkbutton.empty_char = ' ';
   wh->data.checkbutton.filled_char = 'x';
 }
+
+void
+init_input_wh(windowhandle *wh){
+  wh->updater = input_wh_updater;
+  wh->flags = NCH_DEFAULT_INPUT_FLAGS;
+  wh->data.input.default_text = "";
+}
+
+void
+init_textarea_wh(windowhandle *wh){
+  wh->updater = textarea_wh_updater;
+  wh->flags = NCH_DEFAULT_TEXTAREA_FLAGS;
+  //?
+}
+
 void
 wh_focus(windowhandle *wh){
   while(wh->type == WH_CONTAINER)
@@ -114,7 +135,7 @@ generic_wh_updater(windowhandle *wh){
   int my, mx;
   getmaxyx(wh->win,my, mx);
 
-
+/*
   int border_offset = get_border_offset(wh);
   wh_apply_decorations(wh);
 
@@ -131,6 +152,7 @@ generic_wh_updater(windowhandle *wh){
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
   queue_wh_if_visible(wh);
+  */
 }
 
 void
@@ -155,6 +177,39 @@ toggle_checkbutton(windowhandle *wh){
   return 0;
 }
 
+
+void
+input_wh_updater(windowhandle *wh){
+  assert(is_wh_type(wh, WH_INPUT) == 1);
+  input_wh_data *d = (input_wh_data *)&wh->data;
+  werase(wh->win);
+  int my, mx;
+  getmaxyx(wh->win,my, mx);
+  int border_offset = get_border_offset(wh);
+  wh_apply_decorations(wh);
+  if(strlen(d->input) == 0)wattroff(wh->win, A_DIM);
+  else wattron(wh->win, A_DIM);
+
+  wmove(wh->win, wh->curs.y, wh->curs.x);
+  queue_wh_if_visible(wh);
+
+}
+
+void
+textarea_wh_updater(windowhandle *wh){
+  assert(is_wh_type(wh, WH_INPUT) == 1);
+  input_wh_data *d = (input_wh_data *)&wh->data;
+  werase(wh->win);
+  int my, mx;
+  getmaxyx(wh->win,my, mx);
+  int border_offset = get_border_offset(wh);
+  wh_apply_decorations(wh);
+  if(strlen(d->input) == 0)wattroff(wh->win, A_DIM);
+  else wattron(wh->win, A_DIM);
+
+  wmove(wh->win, wh->curs.y, wh->curs.x);
+  queue_wh_if_visible(wh);
+}
 
 void
 checkbutton_wh_updater(windowhandle *wh){
