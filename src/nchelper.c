@@ -22,7 +22,7 @@ init_wh(windowhandle *wh, wh_type type){
   wh->border_type = BORDER_ON;
   wh->curs = (cursor){0, 0};
   wh->flags = NCH_DEFAULT_FLAGS;
-  wh->data = (generic_wh_data){0};
+  memset(&wh->data, 0, sizeof(wh->data));
 
   wh->type = type;
   switch(type){
@@ -169,9 +169,34 @@ input_wh_updater(windowhandle *wh){
   getmaxyx(wh->win,my, mx);
   int border_offset = get_border_offset(wh);
 
+  //This shit is not allowed to be verically scrollable
+  assert(is_wh_flag_set(wh, NCH_SCROLLABLE) == 0);
 
-  if(strlen(d->input) == 0)wattroff(wh->win, A_DIM);
-  else wattron(wh->win, A_DIM);
+  int width  = mx - (border_offset*2);
+  int height = my - (border_offset*2);
+  int rin = 0;
+  const char *line = d->input != NULL ? d->input : d->default_text;
+
+  binding_info_t binfo = {
+    .flags = wh->flags,
+    .border_offset = border_offset,
+    .my = my,
+    .mx = mx,
+    .rmax = 1,
+    .cmax = strlen(line),
+    .rin = &rin,
+    .cin = &d->cin,
+    .curs = &wh->curs
+  };
+
+  bind_wh_cursor(&binfo);
+  if(line == d->default_text){
+    wattron(wh->win, A_DIM);
+  } else{
+    wattroff(wh->win, A_DIM);
+  }
+  int start = MIN((int)d->cin, (int)strlen(line));
+  mvwprintw(wh->win, border_offset, border_offset, "%-*.*s", width, width, line + start);
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
   queue_wh_if_visible(wh);

@@ -9,12 +9,8 @@
 #include "../src/nchelper.h"
 
 
-static char *words[];
-static const int words_count;
 static char *words2[];
 static const int words_count2;
-static char *words3[];
-static const int words_count3;
 static char *sample_entries[];
 static const int sample_entries_count;
 
@@ -75,7 +71,7 @@ main (int argc, char * argv[]){
   get_inside_size(&wh, &my2, &mx2);
   windowhandle selectionbox;
   init_wh(&selectionbox, WH_SELECTION);
-  selectionbox.win = create_window(sy2,  sx2, my2/2, mx2);
+  selectionbox.win = create_window(sy2,  sx2, my2/2, mx2/2);
   selectionbox.title = "Scrollable,Wrap,Mouse";
   selectionbox.flags |= (NCH_SCROLLABLE | NCH_SHOW_TITLE | NCH_SELECTION_WRAP | NCH_ENABLE_MOUSE);
   selectionbox.data.selection = (selection_wh_data){
@@ -84,10 +80,17 @@ main (int argc, char * argv[]){
     .selection = 0,
     .cmax = find_max_len(sample_entries, sample_entries_count),
  };
+  int starty, startx;
+
+  get_top_right_corner(&selectionbox, &starty, &startx);
+  windowhandle input;
+  init_wh(&input, WH_INPUT);
+  input.win = create_window(starty, startx, 3, mx2/2);
+  input.data.input.default_text = "type something";
+  input.title = "This is an input box";
 
 
   windowhandle container_of_buttons;
-  int starty, startx;
   init_wh(&container_of_buttons, WH_CONTAINER);
   get_bottom_left_corner(&selectionbox, &starty, &startx);
   container_of_buttons.win = create_window(starty,  startx, my2/2, mx2/2);
@@ -165,8 +168,8 @@ main (int argc, char * argv[]){
 
 
   wh.data.container = (container_wh_data){
-  .children = (windowhandle []){selectionbox, container_of_buttons, scrollable_buffer},
-  .children_count = 3,
+  .children = (windowhandle []){selectionbox, input, container_of_buttons, scrollable_buffer},
+  .children_count = 4,
   };
   wh.updater(&wh);
 
@@ -220,103 +223,11 @@ main (int argc, char * argv[]){
 exit_loop:
   delwin(wh.win);
   delwin(selectionbox.win);
+  //leaks memory from the containers but i cba, ill make a thing that loops containers or maybe ill put the for each to use 
   endwin();
 
   return EXIT_SUCCESS;
 }
-
-
-static char *words[] = {
-    "from wikipedia, the free encyclopedia\n",
-    "this article is about western chess. for other chess games or other uses, see chess (disambiguation).\n",
-    "chessa selection of white and black chess pieces on a checkered surface.\n",
-    "part of a staunton chess set\n",
-    "left to right: white king, black rook, black queen, white pawn, black knight, white bishop\n",
-    "years active c. 1475 to present[1] (predecessors c. 900 years earlier)\n",
-    "genres \n",
-    "\n",
-    "board game\n",
-    "abstract strategy game\n",
-    "mind sport\n",
-    "\n",
-    "players 2\n",
-    "chance none\n",
-    "skills strategy, tactics\n",
-    "\n",
-    "chess is a board game for two players, played on a square board consisting of 64 squares arranged in an 8x8 grid. the players, referred to as white and black, each control sixteen pieces: one king, one queen, two rooks, two bishops, two knights, and eight pawns, with each piece type having a different pattern of movement. an enemy piece may be captured (removed from the board) by moving ones own piece onto the square it occupies. the objective of the game is to checkmate (threaten with inescapable capture) the enemy king. there are also several ways a game can end in a draw.\n",
-    "\n",
-    "the recorded history of chess dates back to the emergence of chaturanga in 7th-century india. chaturanga is also thought to be an ancestor of similar games like janggi, xiangqi, and shogi. after its introduction to persia, it spread to the arab world and then to europe. the modern rules of chess emerged in europe at the end of the 15th century, becoming standardized and gaining universal acceptance by the end of the 19th century. today, chess is one of the worlds most popular games, with millions of players worldwide.\n",
-    "\n",
-    "organized chess arose in the 19th century. international chess competitions today are governed by fide (french: fédération internationale des échecs, international chess federation). the first universally recognized world chess champion, wilhelm steinitz, claimed his title in 1886; gukesh dommaraju is the current world champion, having won the title in 2024.\n",
-    "this article uses algebraic notation to describe chess moves.\n",
-    "\n",
-    "a large body of chess theory has developed since the games inception. aspects of art are found in chess composition, and chess has in turn influenced western culture and the arts, and has relevance to other fields such as mathematics, computer science, and psychology. one of the goals of early computer scientists was to create a chess-playing machine. in 1997, deep blue became the first computer to win a match against a reigning world champion when it defeated garry kasparov. modern chess engines are significantly stronger than human players and have greatly influenced the development of chess theory. chess, however, is not a solved game.\n",
-    "rules\n",
-    "main article: rules of chess\n",
-    "\n",
-    "the rules of chess are published by fide (french: fédération internationale des échecs, international chess federation), world governing body of chess, in its handbook.[2] rules published by national governing bodies, or by unaffiliated chess organizations, commercial publishers, etc., may differ in some details. for example, the united states chess federation (uscf) diverged from fide in the 1980s over differences in time-keeping rules.[3]\n",
-    "setup\n",
-    "setup at the start of a chess game\n",
-    "\n",
-    "chess sets come in a wide variety of styles. the staunton pattern is the most common, and is usually required for competition.[4] chess sets come with pieces in two colors, referred to as white and black, regardless of their actual color; the players controlling the color sets are referred to as white and black, respectively. each set comes with at least the following 16 pieces in both colors: one king, one queen, two rooks, two bishops, two knights, and eight pawns.[2]\n",
-    "\n",
-    "the game is played on a square board of eight rows (called ranks) and eight columns (called files). although it does not affect gameplay, by convention the 64 squares alternate in color and are referred to as light and dark squares.[2]\n",
-    "a b c d e f g h \n",
-    "8 \n",
-    "a8 black rook\n",
-    "b8 black knight\n",
-    "c8 black bishop\n",
-    "d8 black queen\n",
-    "e8 black king\n",
-    "f8 black bishop\n",
-    "g8 black knight\n",
-    "h8 black rook\n",
-    "a7 black pawn\n",
-    "b7 black pawn\n",
-    "c7 black pawn\n",
-    "d7 black pawn\n",
-    "e7 black pawn\n",
-    "f7 black pawn\n",
-    "g7 black pawn\n",
-    "h7 black pawn\n",
-    "a2 white pawn\n",
-    "b2 white pawn\n",
-    "c2 white pawn\n",
-    "d2 white pawn\n",
-    "e2 white pawn\n",
-    "f2 white pawn\n",
-    "g2 white pawn\n",
-    "h2 white pawn\n",
-    "a1 white rook\n",
-    "b1 white knight\n",
-    "c1 white bishop\n",
-    "d1 white queen\n",
-    "e1 white king\n",
-    "f1 white bishop\n",
-    "g1 white knight\n",
-    "h1 white rook\n",
-    "8\n",
-    "7 7\n",
-    "6 6\n",
-    "5 5\n",
-    "4 4\n",
-    "3 3\n",
-    "2 2\n",
-    "1 1\n",
-    "a b c d e f g h \n",
-    "initial position: (first row) rook, knight, bishop, queen, king, bishop, knight, rook; (second row) pawns\n",
-    "\n",
-    "to start the game, whites pieces are placed on the first rank in the following order, from left to right: rook, knight, bishop, queen, king, bishop, knight, rook. pawns are placed on each square of the second rank. blacks position mirrors whites, with equivalent pieces on every file.[2] the board is oriented so that the right-hand corner nearest each player is a light square; as a result the white queen always starts on a light square, while the black queen starts on a dark square. this may be remembered by the phrases white on the right and queen on her color.[5]\n",
-    "\n",
-    "in informal games, colors may be decided either by mutual agreement, or by lot. the rules of chess do not prescribe any particular method for deciding colors by lot, but a common traditional method is to conceal a white pawn in one hand and a black pawn in the other and have the opponent choose.[6]\n",
-    "\n",
-    "in competitions, the piece colors are normally allocated to players by the organizers, but occasionally are decided by lot, for example in the first round of a player vs. player match or a team vs team match. in this case, the organizers are free to use any method they wish to decide the colors, from a simple coin toss or card draw, to more creative methods. for example, at the u.s. china chess summit, a friendly match between the two countries played in seattle in 2001, the first round colors were decided by a game of jenga, won by the chinese.[7]\n",
-    "movement\n",
-    "\n",
-    "white moves first, after which players alternate turns. one piece is moved per turn (except when castling, during which two pieces are moved). in the diagrams, dots mark the squares to which each type of piece can move if unoccupied by friendly pieces and there are no intervening pieces of either color (except the knight, which leaps over any intervening pieces). with the sole exception of en passant, a piece captures an enemy piece by moving to the square it occupies, removing it from play and taking its place. the pawn is the only piece that does not capture the way it moves, and it is the only piece that moves and captures in only one direction (forwards from the players perspective). a piece is said to control empty squares on which it could capture, attack squares with enemy pieces it could capture, and defend squares with pieces of the same color on which it could recapture. moving is compulsory; a player may not skip a turn."
-};
-static const int words_count = sizeof(words) / sizeof(words[0]);
-
 
 static char *words2[] = {
     "notes on the game of go\n",
@@ -372,64 +283,6 @@ static char *words2[] = {
 };
 
 static const int words_count2 = sizeof(words2) / sizeof(words2[0]);
-
-static char *words3[] = {
-    "notes on the game of backgammon\n",
-    "this article is about the board game for two players. it covers the board, setup, and basic movement.\n",
-    "a folding board with long narrow triangles, two sets of checkers, and dice.\n",
-    "a travel backgammon set\n",
-    "left to right: dice cup, light checkers, doubling cube, dark checkers\n",
-    "origin: descended from much older race games\n",
-    "genres \n",
-    "\n",
-    "board game\n",
-    "race game\n",
-    "dice game\n",
-    "\n",
-    "players 2\n",
-    "chance dice rolling\n",
-    "skills strategy, tactics, probability\n",
-    "\n",
-    "backgammon is a race between two players who move their checkers around a board according to the roll of two dice. each player tries to bring all of their checkers into their own home board and then remove them. the first player to remove every checker wins. luck decides which numbers come up, but skill decides how those numbers are used, and over a long match the stronger player will usually come out ahead.\n",
-    "\n",
-    "race games played with dice and counters are among the oldest games known. the form of backgammon played today took shape over many centuries, and the doubling cube, which raises the stakes during a game, was added in the 1920s.\n",
-    "\n",
-    "the game is popular in many parts of the world, especially around the eastern mediterranean, where it is a common sight in cafes. computer programs have also studied it closely and changed how experts think about many opening moves.\n",
-    "rules\n",
-    "main idea: race your checkers home\n",
-    "\n",
-    "the board has 24 narrow triangles called points. they are grouped into four sets of six, and a raised strip down the middle is called the bar.\n",
-    "setup\n",
-    "setup at the start of a backgammon game\n",
-    "\n",
-    "each player has 15 checkers. counting from their own side, a player places two checkers on the 24 point, five on the 13 point, three on the 8 point, and five on the 6 point. the two players move in opposite directions.\n",
-    "\n",
-    "13 14 15 16 17 18 | 19 20 21 22 23 24\n",
-    "x  .  .  .  o  .  | o  .  .  .  .  x\n",
-    "x  .  .  .  o  .  | o  .  .  .  .  x\n",
-    "x  .  .  .  o  .  | o  .  .  .  .  .\n",
-    "x  .  .  .  .  .  | o  .  .  .  .  .\n",
-    "x  .  .  .  .  .  | o  .  .  .  .  .\n",
-    "                  |\n",
-    "o  .  .  .  .  .  | x  .  .  .  .  .\n",
-    "o  .  .  .  .  .  | x  .  .  .  .  .\n",
-    "o  .  .  .  x  .  | x  .  .  .  .  .\n",
-    "o  .  .  .  x  .  | x  .  .  .  .  o\n",
-    "o  .  .  .  x  .  | x  .  .  .  .  o\n",
-    "12 11 10 9  8  7  | 6  5  4  3  2  1\n",
-    "the starting position seen from the side of player x\n",
-    "\n",
-    "movement\n",
-    "\n",
-    "the two dice are treated as separate moves, which may be made with one checker or two. a checker may not land on a point held by two or more enemy checkers. rolling doubles lets the player make four moves of the number shown instead of two.\n",
-    "\n",
-    "a single checker on a point is called a blot. if an enemy checker lands on it, the blot is moved to the bar and must enter again from the start before its owner may move any other checker.\n",
-    "\n",
-    "once all 15 checkers are in the home board, the player may begin bearing them off. the game ends as soon as one player has removed them all."
-};
-
-static const int words_count3 = sizeof(words3) / sizeof(words3[0]);
-
 
 static char *sample_entries[] = {
   "entry 1",

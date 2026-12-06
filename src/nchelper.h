@@ -79,6 +79,7 @@ typedef struct{
   char *input;
   size_t len;
   const char *default_text; //Text shown (in dim) when there is no input
+  int32_t cin;
 }input_wh_data;
 
 typedef struct{
