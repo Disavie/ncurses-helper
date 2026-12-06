@@ -232,8 +232,12 @@ input_wh_updater(windowhandle *wh){
   if(line == d->default_text)
     wattron(wh->win, A_DIM);
   int start = MIN((int)d->cin, (int)strlen(line));
-  mvwprintw(wh->win, border_offset, border_offset, "%-*.*s", width, width, line + start);
+  mvwprintw(wh->win, border_offset, border_offset, "%.*s", width, line + start);
   wattroff(wh->win, A_DIM);
+
+  //If something has been typed put our cursor at the end of the typed stuff
+  if(line != d->default_text)
+    getyx(wh->win, wh->curs.y, wh->curs.x); 
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
   queue_wh_if_visible(wh);
