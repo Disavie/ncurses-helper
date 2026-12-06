@@ -1,6 +1,7 @@
 #include <ncurses.h>
 #include <stdint.h>
 #include <unistd.h>
+#include <assert.h>
 
 #include <unistd.h>
 #include <sys/wait.h>
@@ -8,6 +9,12 @@
 #include <sys/param.h>
 #include "nchelper.h"
 
+static inline void queue_wh_if_visible(windowhandle *wh);
+
+
+static inline void queue_wh_if_visible(windowhandle *wh){
+  if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
+}
 
 void
 init_wh(windowhandle *wh, wh_type type){
@@ -109,7 +116,15 @@ generic_wh_updater(windowhandle *wh){
   else if(wh->curs.x > right) wh->curs.x = right;
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
-  if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
+  queue_wh_if_visible(wh);
+}
+
+void
+update_wh_group(windowhandle *group, size_t n){
+  for(size_t i = 0; i < n; i++){
+    group[i].updater(&group[i]);
+  }
+
 }
 
 
@@ -125,17 +140,21 @@ container_wh_updater(windowhandle *wh){
   //Pass cursor info to child to let them handle it
   active->curs = wh->curs;
 
-  //Update all children
-  for(size_t i = 0; i < d->children_count; i++){
-    d->children[i].updater(&d->children[i]);
-  }
+  update_wh_group(d->children, d->children_count);
+
   //Where does the child want its cursor
   wh->curs = active->curs;
 
   if(active->flags & NCH_IS_VISIBLE){
     wmove(active->win, active->curs.y, active->curs.x);
-    wnoutrefresh(active->win);
   }
+  queue_wh_if_visible(active);
+}
+
+
+void
+bind_wh_cursor(binding_info_t info){
+
 }
 
 
@@ -144,53 +163,62 @@ void selection_wh_updater(windowhandle *wh){
   werase(wh->win);
   int my, mx;
   getmaxyx(wh->win,my, mx);
-
   int border_offset = get_border_offset(wh);
   wh_apply_decorations(wh);
-  int wrap = (wh->flags & NCH_SELECTION_WRAP) != 0;
 
+  const uint64_t flags = wh->flags;
+
+  int wrap = (wh->flags & NCH_SELECTION_WRAP) != 0;
   int width  = mx - (border_offset*2);
   int height = my - (border_offset*2);
   int bottom = border_offset + MAX(MIN(height, d->entries_count), 1) - 1;
   int right = border_offset + width - 1;
-  int count = d->entries_count;
+  int rmax = d->entries_count;
+  int cmax = d->cmax;
+  int *rin = &d->rin;
+  int *cin = &d->cin;
+  cursor *curs = &wh->curs;
+
 
   //Keep cursor in bounds
-  if(wh->curs.y < border_offset){
-    wh->curs.y = border_offset;
-    if(wh->flags & NCH_SCROLLABLE){
-      if(d->rin > 0) d->rin--;
-      else if(wrap){
-        d->rin = MAX(count - height, 0);
-        wh->curs.y = bottom;
+  if((*curs).y < border_offset){
+    (*curs).y = border_offset;
+    if(flags & NCH_SCROLLABLE){
+      if(*rin > 0)
+        (*rin)--;
+      else if((flags & NCH_SELECTION_WRAP) != 0){
+        *rin = MAX(rmax - height, 0);
+        (*curs).y = bottom;
       }
     }
-  } else if(wh->curs.y > bottom){
-    wh->curs.y = bottom;
-    if(wh->flags & NCH_SCROLLABLE){
-      if(d->rin + height < count)
-        d->rin++;
-      else if(wrap){
-        d->rin = 0;
-        wh->curs.y = border_offset;
+  } else if((*curs).y > bottom){
+    (*curs).y = bottom;
+    if(flags & NCH_SCROLLABLE){
+      if(*rin + height < rmax)
+        (*rin)++;
+      else if((flags & NCH_SELECTION_WRAP) != 0){
+        *rin = 0;
+        (*curs).y = border_offset;
       }
     }
   }
 
-  if(wh->curs.x < border_offset){
-    if(wh->flags & NCH_XSCROLLABLE)
-      if(d->cin > 0) d->cin--;
-    wh->curs.x = border_offset;
-  } else if(wh->curs.x > right){
-    if(wh->flags & NCH_XSCROLLABLE)
-      if(d->cin + width < d->cmax) d->cin++;
-    wh->curs.x = right;
+  if((*curs).x < border_offset){
+    if(flags & NCH_XSCROLLABLE)
+      if(*cin > 0)
+        (*cin)--;
+    (*curs).x = border_offset;
+  } else if((*curs).x > right){
+    if(flags & NCH_XSCROLLABLE)
+      if(*cin + width < cmax)
+        (*cin)++;
+    (*curs).x = right;
   }
 
   d->selection = d->rin + wh->curs.y - border_offset;
 
 
-  for(int row = 0; row < height && d->rin + row < count; row++){
+  for(int row = 0; row < height && d->rin + row < rmax; row++){
     int i = d->rin + row;
     const char *line = d->entries[i];
     int start = MIN((int)d->cin, (int)strlen(line));
@@ -200,7 +228,7 @@ void selection_wh_updater(windowhandle *wh){
   }
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
-  if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
+  queue_wh_if_visible(wh);
 }
 
 void
@@ -218,21 +246,26 @@ buffer_wh_updater(windowhandle *wh){
 
   int width  = mx - (border_offset*2);
   int height = my - (border_offset*2);
-  int right = border_offset + width - 1;
   int bottom = border_offset + height - 1;
+  int right = border_offset + width - 1;
+  int rmax = d->rmax;
+  int *rin = &d->rin;
+  int *cin = &d->cin;
+  cursor *curs = &wh->curs;
+
   //Keep cursor in bounds
   if(wh->curs.y < border_offset) {
+    wh->curs.y = border_offset;
     if(wh->flags & NCH_SCROLLABLE)
       if(d->rin > 0){
         d->rin--;
       }
-    wh->curs.y = border_offset;
   } else if(wh->curs.y > bottom){
+    wh->curs.y = bottom;
     if(wh->flags & NCH_SCROLLABLE)
       if(d->rin + height < d->rmax){
         d->rin++;
       }
-    wh->curs.y = bottom;
   }
 
   if(wh->curs.x < border_offset){
@@ -260,7 +293,7 @@ buffer_wh_updater(windowhandle *wh){
   }
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
-  if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
+  queue_wh_if_visible(wh);
 }
 
 void
@@ -313,7 +346,7 @@ fast_scrollable_wh_updater(windowhandle *wh){
   }
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
-  if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
+  queue_wh_if_visible(wh);
 }
 
 
@@ -382,6 +415,7 @@ scroll_wh(windowhandle *wh, int dy){
       count = (int)wh->data.selection.entries_count;
       break;
     default:
+      assert(false && "Attempted to scroll on a non-scrollable item");
       return;
   }
 
