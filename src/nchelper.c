@@ -169,6 +169,7 @@ checkbutton_wh_updater(windowhandle *wh){
   wh_apply_decorations(wh);
   if(d->is_enabled)wattroff(wh->win, A_DIM);
   else wattron(wh->win, A_DIM);
+  //TODO generalize ^this maybe with flag? and but it into apply decorations
 
 
   const int width  = mx - (border_offset*2);
