@@ -152,9 +152,66 @@ container_wh_updater(windowhandle *wh){
 }
 
 
-void
-bind_wh_cursor(binding_info_t info){
+int
+bind_wh_cursor(binding_info_t *info){
 
+  int rc = 0;
+  /*
+     typedef struct{
+     const int64_t flags ;
+     const int border_offset;
+     const int my; 
+     const int mx; 
+     const int rmax; 
+     const int cmax; 
+     int *rin; 
+     int *cin; 
+     cursor *curs; 
+     }binding_info_t;
+     */
+
+  const int width = info->mx - (info->border_offset *2);
+  const int height = info->my - (info->border_offset *2);
+  const int bottom = info->border_offset + MAX(MIN(height, info->rmax), 1) - 1;
+  const int right = info->border_offset + width - 1;
+
+  //Vertical axis
+  if(info->curs->y < info->border_offset){
+    info->curs->y = info->border_offset;
+    if(info->flags & NCH_SCROLLABLE){
+      if(info->rin > 0)
+        (*info->rin)--;
+      else if((info->flags & NCH_SELECTION_WRAP) != 0){
+        (*info->rin) = MAX(info->rmax - height, 0);
+        info->curs->y = bottom;
+      }
+    }
+  } else if(info->curs->y > bottom){
+    info->curs->y = bottom;
+    if(info->flags & NCH_SCROLLABLE){
+      if((*info->rin) + height < info->rmax)
+        (*info->rin)++;
+      else if((info->flags & NCH_SELECTION_WRAP) != 0){
+        *info->rin = 0;
+        info->curs->y = info->border_offset;
+      }
+    }
+  }
+
+  //Horizontal Axis
+  if(info->curs->x < info->border_offset){
+    if(info->flags & NCH_XSCROLLABLE)
+      if((*info->cin) > 0)
+        (*info->cin)--;
+    info->curs->x = info->border_offset;
+  } else if(info->curs->x > right){
+    if(info->flags & NCH_XSCROLLABLE)
+      if((*info->cin) + width < info->cmax)
+        (*info->cin)++;
+    info->curs->x = right;
+  }
+
+  return rc;
 }
 
 
@@ -179,7 +236,20 @@ void selection_wh_updater(windowhandle *wh){
   int *cin = &d->cin;
   cursor *curs = &wh->curs;
 
+  binding_info_t binfo = {
+    .flags = wh->flags,
+    .border_offset = border_offset,
+    .my = my,
+    .mx = mx,
+    .rmax = d->entries_count,
+    .cmax = d->cmax,
+    .rin = &d->rin,
+    .cin = &d->cin,
+    .curs = &wh->curs
+  };
+  //bind_wh_cursor(&binfo);
 
+  /*
   //Keep cursor in bounds
   if((*curs).y < border_offset){
     (*curs).y = border_offset;
@@ -214,7 +284,7 @@ void selection_wh_updater(windowhandle *wh){
         (*cin)++;
     (*curs).x = right;
   }
-
+*/
   d->selection = d->rin + wh->curs.y - border_offset;
 
 

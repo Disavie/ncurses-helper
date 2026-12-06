@@ -118,17 +118,22 @@ typedef struct windowhandle{
  * Helper struct that houses all info need to bind a cursor inside a window
  */
 typedef struct{
-  int border_offset;
-  int wrap ;
-  int width; 
-  int height; 
-  int bottom; 
-  int right; 
-  int rmax; 
+  const int64_t flags ;
+  const int border_offset;
+  const int my; 
+  const int mx; 
+  const int rmax; 
+  const int cmax; 
   int *rin; 
   int *cin; 
   cursor *curs; 
 }binding_info_t;
+/*
+ * Binds the cursor within the window
+ * @return 0 if no params where altered (cursor was not bound. 
+ * returns 1 if @rin, @cin, or @curs were altered
+ */
+int bind_wh_cursor(binding_info_t *info);
 
 static inline int get_border_offset(const windowhandle *wh){
   return wh->border_type != BORDER_OFF;
