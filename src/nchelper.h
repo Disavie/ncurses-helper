@@ -132,6 +132,7 @@ typedef struct{
  * Binds the cursor within the window
  * @return 0 if no params where altered (cursor was not bound. 
  * returns 1 if @rin, @cin, or @curs were altered
+ * TODO RC right now is always 0
  */
 int bind_wh_cursor(binding_info_t *info);
 

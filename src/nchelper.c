@@ -158,7 +158,7 @@ bind_wh_cursor(binding_info_t *info){
   int rc = 0;
   /*
      typedef struct{
-     const int64_t flags ;
+     const uint64_t flags ;
      const int border_offset;
      const int my; 
      const int mx; 
@@ -225,16 +225,8 @@ void selection_wh_updater(windowhandle *wh){
 
   const uint64_t flags = wh->flags;
 
-  int wrap = (wh->flags & NCH_SELECTION_WRAP) != 0;
   int width  = mx - (border_offset*2);
   int height = my - (border_offset*2);
-  int bottom = border_offset + MAX(MIN(height, d->entries_count), 1) - 1;
-  int right = border_offset + width - 1;
-  int rmax = d->entries_count;
-  int cmax = d->cmax;
-  int *rin = &d->rin;
-  int *cin = &d->cin;
-  cursor *curs = &wh->curs;
 
   binding_info_t binfo = {
     .flags = wh->flags,
@@ -249,46 +241,11 @@ void selection_wh_updater(windowhandle *wh){
   };
   bind_wh_cursor(&binfo);
 
-  /*
-  //Keep cursor in bounds
-  if((*curs).y < border_offset){
-    (*curs).y = border_offset;
-    if(flags & NCH_SCROLLABLE){
-      if(*rin > 0)
-        (*rin)--;
-      else if((flags & NCH_SELECTION_WRAP) != 0){
-        *rin = MAX(rmax - height, 0);
-        (*curs).y = bottom;
-      }
-    }
-  } else if((*curs).y > bottom){
-    (*curs).y = bottom;
-    if(flags & NCH_SCROLLABLE){
-      if(*rin + height < rmax)
-        (*rin)++;
-      else if((flags & NCH_SELECTION_WRAP) != 0){
-        *rin = 0;
-        (*curs).y = border_offset;
-      }
-    }
-  }
-
-  if((*curs).x < border_offset){
-    if(flags & NCH_XSCROLLABLE)
-      if(*cin > 0)
-        (*cin)--;
-    (*curs).x = border_offset;
-  } else if((*curs).x > right){
-    if(flags & NCH_XSCROLLABLE)
-      if(*cin + width < cmax)
-        (*cin)++;
-    (*curs).x = right;
-  }
-*/
+  //Update selection
   d->selection = d->rin + wh->curs.y - border_offset;
 
-
-  for(int row = 0; row < height && d->rin + row < rmax; row++){
+  //Print each row in the selection list
+  for(int row = 0; row < height && d->rin + row < d->entries_count; row++){
     int i = d->rin + row;
     const char *line = d->entries[i];
     int start = MIN((int)d->cin, (int)strlen(line));
@@ -316,41 +273,23 @@ buffer_wh_updater(windowhandle *wh){
 
   int width  = mx - (border_offset*2);
   int height = my - (border_offset*2);
-  int bottom = border_offset + height - 1;
-  int right = border_offset + width - 1;
-  int rmax = d->rmax;
-  int *rin = &d->rin;
-  int *cin = &d->cin;
-  cursor *curs = &wh->curs;
 
-  //Keep cursor in bounds
-  if(wh->curs.y < border_offset) {
-    wh->curs.y = border_offset;
-    if(wh->flags & NCH_SCROLLABLE)
-      if(d->rin > 0){
-        d->rin--;
-      }
-  } else if(wh->curs.y > bottom){
-    wh->curs.y = bottom;
-    if(wh->flags & NCH_SCROLLABLE)
-      if(d->rin + height < d->rmax){
-        d->rin++;
-      }
-  }
+  binding_info_t binfo = {
+    .flags = wh->flags,
+    .border_offset = border_offset,
+    .my = my,
+    .mx = mx,
+    .rmax = d->rmax,
+    .cmax = d->cmax,
+    .rin = &d->rin,
+    .cin = &d->cin,
+    .curs = &wh->curs
+  };
+  bind_wh_cursor(&binfo);
 
-  if(wh->curs.x < border_offset){
-    if(wh->flags & NCH_XSCROLLABLE)
-      if(d->cin > 0){
-        d->cin--;
-      }
-    wh->curs.x = border_offset;
-  } else if(wh->curs.x > right){
-    if(wh->flags & NCH_XSCROLLABLE)
-      if(d->cin + width < d->cmax){
-        d->cin++;
-      }
-    wh->curs.x = right;
-  }
+
+
+  //Print each row in the buffer
   for(int row = 0; row < height && d->rin + row < d->rmax; row++){
     if(strlen(d->contents[d->rin + row]) < d->cin)
       continue;
