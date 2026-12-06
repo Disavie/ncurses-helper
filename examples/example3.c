@@ -187,9 +187,6 @@ main (int argc, char * argv[]){
 
     c = getch();
     switch (c){
-      case '\t':
-        active = (active + 1) % len;
-        break;
       case 'q':
         goto exit_loop;
       case 'h': handles[active].curs.x--; break;
@@ -208,7 +205,6 @@ main (int argc, char * argv[]){
                 if(getmouse(&ev) == OK){
                   int rc = find_mouse_event_window(handles, len, ev);
                   active = rc == -1 ? active : rc;
-                  windowhandle *awh = &handles[active];
                   if(ev.bstate == BUTTON1_PRESSED || ev.bstate == BUTTON1_CLICKED){
                     //Find the child that was clicked inside the container
                     windowhandle *awh = get_focused_leaf(&handles[active]);

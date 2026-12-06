@@ -162,13 +162,12 @@ toggle_checkbutton(windowhandle *wh){
 
 static void 
 expand_tab(char *dest){
-  //TODO
-  /*
   int i = 0;
   while(i < TABSIZE){
-    snprintf(dest, INPUT_MAX * sizeof(char), " ");
+    dest[i] = ' ';
+    i++;
   }
-  */
+  dest[i] = 0;
 }
 
 void
@@ -186,14 +185,22 @@ write_to_input_wh(windowhandle *wh, int ch){
   char *input = wh->data.input.input;
   size_t length = input != NULL ? strlen(input) : 0;
 
-  char *r = (char *)realloc(input, sizeof(char) * (2 + length));
-  if(r == NULL || r == 0){
+  char buf[INPUT_MAX] = {0};
+  switch((char)ch){
+    case KEY_TAB:
+      expand_tab(buf);
+      break;
+    default:
+      buf[0] = ch;
+  }
+  size_t add = strlen(buf);
+  char *r = (char *)realloc(input, sizeof(char) * (1 + add + length));
+  if(r == NULL){
     endwin();
     perror("realloc");
     exit(EXIT_FAILURE);
   }
-  r[length] = (char)ch;
-  r[length + 1] = 0;
+  memcpy(r + length, buf, add + 1);
   wh->data.input.input = r;
 }
 
@@ -247,6 +254,7 @@ input_wh_updater(windowhandle *wh){
 void
 textarea_wh_updater(windowhandle *wh){
   assert(is_wh_type(wh, WH_TEXTAREA) == 1);
+  /*
   generic_wh_updater(wh);
 
   textarea_wh_data *d = (textarea_wh_data *)&wh->data;
@@ -258,6 +266,7 @@ textarea_wh_updater(windowhandle *wh){
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
   queue_wh_if_visible(wh);
+  */
 }
 
 void
