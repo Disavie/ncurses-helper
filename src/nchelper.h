@@ -308,8 +308,15 @@ void init_container_wh(windowhandle *wh);
 void init_checkbutton_wh(windowhandle *wh);
 void init_input_wh(windowhandle *wh);
 void init_textarea_wh(windowhandle *wh);
-void selection_wh_updater(windowhandle *wh);
+
+
+/*
+ * Each updater asserts its type then upcalls to 
+ * generic_wh_updater to apply common updater functionality
+ *
+ */
 void generic_wh_updater(windowhandle *wh);
+void selection_wh_updater(windowhandle *wh);
 void buffer_wh_updater(windowhandle *wh);
 void fast_scrollable_wh_updater(windowhandle *wh); // ? Is shit need to fix
 void container_wh_updater(windowhandle *wh);

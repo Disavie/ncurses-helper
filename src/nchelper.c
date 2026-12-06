@@ -132,27 +132,7 @@ create_window(int y, int x, int my, int mx){
 void 
 generic_wh_updater(windowhandle *wh){
   werase(wh->win);
-  int my, mx;
-  getmaxyx(wh->win,my, mx);
-
-/*
-  int border_offset = get_border_offset(wh);
   wh_apply_decorations(wh);
-
-  //TODO move below into a bind_wh_cursor call
-  int width  = mx - (border_offset*2);
-  int height = my - (border_offset*2);
-  int right = border_offset + width - 1;
-  int bottom = border_offset + height - 1;
-  //keep cursor in bounds
-  if(wh->curs.y < border_offset) wh->curs.y = border_offset;
-  else if(wh->curs.y > bottom) wh->curs.y = bottom ;
-  if(wh->curs.x < border_offset) wh->curs.x = border_offset;
-  else if(wh->curs.x > right) wh->curs.x = right;
-
-  wmove(wh->win, wh->curs.y, wh->curs.x);
-  queue_wh_if_visible(wh);
-  */
 }
 
 void
@@ -181,12 +161,15 @@ toggle_checkbutton(windowhandle *wh){
 void
 input_wh_updater(windowhandle *wh){
   assert(is_wh_type(wh, WH_INPUT) == 1);
+  generic_wh_updater(wh);
+
   input_wh_data *d = (input_wh_data *)&wh->data;
-  werase(wh->win);
+
   int my, mx;
   getmaxyx(wh->win,my, mx);
   int border_offset = get_border_offset(wh);
-  wh_apply_decorations(wh);
+
+
   if(strlen(d->input) == 0)wattroff(wh->win, A_DIM);
   else wattron(wh->win, A_DIM);
 
@@ -197,15 +180,15 @@ input_wh_updater(windowhandle *wh){
 
 void
 textarea_wh_updater(windowhandle *wh){
-  assert(is_wh_type(wh, WH_INPUT) == 1);
-  input_wh_data *d = (input_wh_data *)&wh->data;
-  werase(wh->win);
+  assert(is_wh_type(wh, WH_TEXTAREA) == 1);
+  generic_wh_updater(wh);
+
+  textarea_wh_data *d = (textarea_wh_data *)&wh->data;
+
   int my, mx;
   getmaxyx(wh->win,my, mx);
   int border_offset = get_border_offset(wh);
-  wh_apply_decorations(wh);
-  if(strlen(d->input) == 0)wattroff(wh->win, A_DIM);
-  else wattron(wh->win, A_DIM);
+
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
   queue_wh_if_visible(wh);
@@ -213,15 +196,16 @@ textarea_wh_updater(windowhandle *wh){
 
 void
 checkbutton_wh_updater(windowhandle *wh){
-  static const char *const button = "[ ]";
-
   assert(is_wh_type(wh, WH_CHECKBUTTON) == 1);
+  generic_wh_updater(wh);
+
+  static const char *const button = "[ ]";
   checkbutton_wh_data *d = (checkbutton_wh_data *)&wh->data;
-  werase(wh->win);
+
   int my, mx;
   getmaxyx(wh->win,my, mx);
   int border_offset = get_border_offset(wh);
-  wh_apply_decorations(wh);
+
   if(d->is_enabled)wattroff(wh->win, A_DIM);
   else wattron(wh->win, A_DIM);
   //TODO generalize ^this maybe with flag? and but it into apply decorations
@@ -247,9 +231,9 @@ void
 container_wh_updater(windowhandle *wh){
   assert(is_wh_type(wh, WH_CONTAINER) == 1);
   container_wh_data *d = (container_wh_data *)&wh->data;
-  werase(wh->win);
 
-  wh_apply_decorations(wh);
+  generic_wh_updater(wh);
+
   if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
 
   windowhandle *active = &d->children[d->active_child];
@@ -319,12 +303,13 @@ bind_wh_cursor(binding_info_t *info){
 
 void selection_wh_updater(windowhandle *wh){
   assert(is_wh_type(wh, WH_SELECTION) == 1);
+  generic_wh_updater(wh);
+
   selection_wh_data *d = (selection_wh_data *)&wh->data;
-  werase(wh->win);
+
   int my, mx;
   getmaxyx(wh->win,my, mx);
   int border_offset = get_border_offset(wh);
-  wh_apply_decorations(wh);
 
   int width  = mx - (border_offset*2);
   int height = my - (border_offset*2);
@@ -362,15 +347,13 @@ void selection_wh_updater(windowhandle *wh){
 void
 buffer_wh_updater(windowhandle *wh){
   assert(is_wh_type(wh, WH_BUFFER) == 1);
+  generic_wh_updater(wh);
+
   buffer_wh_data *d = (buffer_wh_data *)&wh->data;
-  werase(wh->win);
 
   int my, mx;
   getmaxyx(wh->win,my, mx);
-
   int border_offset = get_border_offset(wh);
-  wh_apply_decorations(wh);
-
 
   int width  = mx - (border_offset*2);
   int height = my - (border_offset*2);
@@ -388,8 +371,6 @@ buffer_wh_updater(windowhandle *wh){
   };
   bind_wh_cursor(&binfo);
 
-
-
   //Print each row in the buffer
   for(int row = 0; row < height && d->rin + row < d->rmax; row++){
     if(strlen(d->contents[d->rin + row]) < d->cin)
@@ -406,7 +387,7 @@ buffer_wh_updater(windowhandle *wh){
   queue_wh_if_visible(wh);
 }
 
-void
+void //I gotta figure out what to do with this maybe just delete atp 
 fast_scrollable_wh_updater(windowhandle *wh){
 
   buffer_wh_data *d = (buffer_wh_data *)&wh->data;
