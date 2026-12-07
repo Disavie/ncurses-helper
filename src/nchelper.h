@@ -96,7 +96,7 @@ typedef struct{
 
 typedef struct{
   /*functionality*/
-  int is_enabled; // <Is the button allowed to be toggled?
+  int is_enabled; // <Is the button allowed to be pushed?
   void (*action)(void *arg);
 
   /* [display_text] */

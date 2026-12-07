@@ -26,9 +26,10 @@ static void teardown(void){
 
 TestSuite(library, .init = setup, .fini = teardown);
 
-static void type_str(windowhandle *wh, const char *s){
-  while(*s)
-    write_to_input_wh(wh, *s++);
+static void
+type_str(windowhandle *wh, const char *s){
+  for(; *s != '\0'; s++)
+    wh->curs.x += write_to_input_wh(wh, (unsigned char)*s);
 }
 
 static void make_input(windowhandle *wh, int cols){
@@ -48,16 +49,44 @@ static void expect_inside(windowhandle *wh, const char *expected){
   cr_expect_str_eq(got, expected);
 }
 
+
+/* Put the cursor after the last character, scrolling if needed.
+   width = number of visible columns. */
+static void
+cursor_to_end(windowhandle *wh, int width){
+  int len = (int)strlen(wh->data.input.input);
+  int cin = len >= width ? len - width + 1 : 0;
+  wh->data.input.cin = cin;
+  wh->curs.x = get_border_offset(wh) + len - cin;
+}
+
+/* Delete once, then move the cursor (or scroll) back, as a caller would. */
+static int
+backspace(windowhandle *wh){
+  int rc = delete_to_input_wh(wh);
+  for(int i = 0; i < rc; i++){
+    if(wh->curs.x > get_border_offset(wh))
+      wh->curs.x--;
+    else if(wh->data.input.cin > 0)
+      wh->data.input.cin--;
+  }
+  return rc;
+}
+
 Test(library, input_write_and_delete){
   windowhandle wh;
   init_wh(&wh, WH_INPUT);
-  delete_to_input_wh(&wh); /* delete on empty is a no-op */
+
+  cr_expect_eq(backspace(&wh), 0); /* delete on empty is a no-op */
   cr_expect_str_eq(wh.data.input.input, "");
 
   type_str(&wh, "abcdefghijklmnopqrstuvwxyz0123456789"); /* past 24 */
   cr_expect_str_eq(wh.data.input.input, "abcdefghijklmnopqrstuvwxyz0123456789");
-  delete_to_input_wh(&wh);
+
+  cursor_to_end(&wh, 1000); /* wide enough that nothing scrolls */
+  cr_expect_eq(backspace(&wh), 1);
   cr_expect_str_eq(wh.data.input.input, "abcdefghijklmnopqrstuvwxyz012345678");
+
   free(wh.data.input.input);
 }
 
@@ -65,8 +94,12 @@ Test(library, input_tab_expands){
   windowhandle wh;
   init_wh(&wh, WH_INPUT);
   type_str(&wh, "a\tb");
-  cr_expect_eq(strlen(wh.data.input.input), (size_t)TABSIZE + 2);
+
+  cr_assert_eq(strlen(wh.data.input.input), (size_t)TABSIZE + 2);
+  cr_expect_eq(wh.data.input.input[0], 'a');
   cr_expect_eq(strspn(wh.data.input.input + 1, " "), (size_t)TABSIZE);
+  cr_expect_eq(wh.data.input.input[TABSIZE + 1], 'b');
+
   free(wh.data.input.input);
 }
 
@@ -74,14 +107,21 @@ Test(library, input_visible_again_after_deleting){
   windowhandle wh;
   make_input(&wh, 10); /* 8 columns inside */
   type_str(&wh, "abcdefghijklmnop");
-  for(int i = 0; i < 20; i++)
-    input_wh_updater(&wh); /* let it scroll */
+
+  cursor_to_end(&wh, 8);
+  input_wh_updater(&wh);
+
   for(int i = 0; i < 14; i++)
-    delete_to_input_wh(&wh);
+    cr_expect_eq(backspace(&wh), 1);
+  cr_expect_str_eq(wh.data.input.input, "ab");
+
   input_wh_updater(&wh);
   expect_inside(&wh, "ab");
+
   free(wh.data.input.input);
 }
+
+
 
 Test(library, cursor_is_clamped_and_scrolls){
   int32_t rin = 0, cin = 0;

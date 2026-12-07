@@ -98,8 +98,9 @@ main (int argc, char * argv[]){
   get_bottom_left_corner(&input2, &starty, &startx);
   windowhandle exit_button;
   init_wh(&exit_button, WH_SUBMITBUTTON);
-  exit_button.win = create_window(starty, startx, 3, mx2/2);
-  exit_button.data.submitbutton.display_text = "exit";
+  const char  *const exittxt = "[exit]";
+  exit_button.data.submitbutton.display_text = exittxt;
+  exit_button.win = create_window(starty, startx + mx2/4 - strlen(exittxt), 3, 2+strlen(exittxt));
   exit_button.data.submitbutton.action = die;
 
   windowhandle container_of_buttons;

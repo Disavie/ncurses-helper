@@ -97,6 +97,7 @@ init_input_wh(windowhandle *wh){
   wh->flags = NCH_DEFAULT_INPUT_FLAGS;
   wh->data.input.default_text = "";
   wh->data.input.input = (char *)calloc(1, 1);
+  wh->curs.x = get_border_offset(wh);
 }
 
 void
@@ -196,10 +197,26 @@ delete_to_input_wh(windowhandle *wh){
   size_t length = input != NULL ? strlen(input) : 0;
   if(length == 0) return 0;
 
-  size_t pos = MIN(wh->curs.x + wh->data.input.cin - get_border_offset(wh), length); //inline position
-  size_t remain_len = strlen(input + pos + 1);
-  memmove(input + pos, input + pos + 1, remain_len + 1);
+  int col = wh->curs.x + wh->data.input.cin - get_border_offset(wh);
+  if (col <= 0) return 0;
+  size_t pos = MIN(col, length); //inline position
+  memmove(input + pos - 1, input + pos, length - pos + 1);
   return 1;
+}
+
+char *
+str_insert(char *dest, const size_t dlen, const size_t pos, const char *src){
+  size_t add = strlen(src);
+  char *r = (char *)realloc(dest, sizeof(char) * (1 + add + dlen));
+  if(r == NULL){
+    endwin();
+    perror("realloc");
+    exit(EXIT_FAILURE);
+  }
+  if(dest == NULL) r[0] = 0;
+  memmove(r + pos + add, r + pos,  dlen - pos + 1);
+  memcpy(r + pos, src, add);
+  return r;
 }
 
 int
@@ -210,22 +227,13 @@ write_to_input_wh(windowhandle *wh, int ch){
   char *input = wh->data.input.input;
   size_t length = input != NULL ? strlen(input) : 0;
 
-
   char buf[INPUT_MAX] = {0};
   sanitize(ch, buf, INPUT_MAX);
 
   size_t add = strlen(buf);
-  size_t pos = MIN(wh->curs.x + wh->data.input.cin - get_border_offset(wh), length); //inline position
-  char *r = (char *)realloc(input, sizeof(char) * (1 + add + length));
-  if(r == NULL){
-    endwin();
-    perror("realloc");
-    exit(EXIT_FAILURE);
-  }
-  memmove(r + pos + add, r + pos, length - pos + 1);
-  memcpy(r + pos, buf, add);
-  wh->data.input.input = r;
-
+  int col = wh->curs.x + wh->data.input.cin - get_border_offset(wh);
+  size_t pos = MIN(MAX(col, 0), length);
+  wh->data.input.input =str_insert(input, length, pos, buf);
   return add;
 }
 
@@ -247,13 +255,28 @@ input_wh_updater(windowhandle *wh){
   const int width  = mx - (border_offset*2);
   int rin = 0;
   const char *line = (d->input != NULL && (strcmp(d->input,"") != 0)) ? d->input : d->default_text;
+  int len = strlen(line);
+  if(line == d->default_text){
+    d->cin = 0;
+    wh->curs.x = border_offset;
+  }else{
+    int idx = wh->curs.x - border_offset + d->cin;
+    idx = MAX(0, MIN(idx, len));
+    int max_cin = MAX(0, len - width + 1);
+    int cin = MIN((int)d->cin, max_cin);
+    cin = MIN(cin, idx);
+    d->cin = cin;
+    wh->curs.x = border_offset + idx - cin;
+  }
+
+
   binding_info_t binfo = {
     .flags = wh->flags,
     .border_offset = border_offset,
     .my = my,
     .mx = mx,
     .rmax = 1,
-    .cmax = strlen(line),
+    .cmax = len + 1,
     .rin = &rin,
     .cin = &d->cin,
     .curs = &wh->curs
@@ -266,9 +289,6 @@ input_wh_updater(windowhandle *wh){
   mvwprintw(wh->win, border_offset, border_offset, "%.*s", width, line + start);
   wattroff(wh->win, A_DIM);
 
-  //Left-clamp
-  if(line != d->default_text && wh->curs.x > strlen(line))
-    wh->curs.x = strlen(line) + border_offset;
   wmove(wh->win, wh->curs.y, wh->curs.x);
   queue_wh_if_visible(wh);
 
@@ -295,8 +315,7 @@ void
 submitbutton_wh_updater(windowhandle *wh){
   assert(is_wh_type(wh, WH_SUBMITBUTTON) == 1);
   generic_wh_updater(wh);
-  //used for computing width, not actually printed
-  static const char *const button = "[  ]";
+
   submitbutton_wh_data *d = (submitbutton_wh_data *)&wh->data;
 
   int mx = getmaxx(wh->win);
@@ -308,11 +327,10 @@ submitbutton_wh_updater(windowhandle *wh){
 
   const int width  = mx - (border_offset*2);
   const char *display_text = d->display_text != NULL ? d->display_text : "";
-  const int text_width = width > strlen(button) ? width - strlen(button) : 0;
   //Note to self I should probably get into the habit of marking things that
   //can be const as const
   
-  mvwprintw(wh->win, border_offset, border_offset, "[ %.*s ]", text_width, display_text);
+  mvwprintw(wh->win, border_offset, border_offset, "%.*s", width, display_text);
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
   queue_wh_if_visible(wh);
