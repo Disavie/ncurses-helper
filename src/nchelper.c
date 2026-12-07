@@ -11,6 +11,8 @@
 #include "nchelper.h"
 
 static inline void queue_wh_if_visible(windowhandle *wh);
+static void expand_tab(char *dest);
+static void sanitize(const int c,char *dest);
 
 
 static inline void queue_wh_if_visible(windowhandle *wh){
@@ -157,6 +159,18 @@ toggle_checkbutton(windowhandle *wh){
   return 0;
 }
 
+static void
+sanitize(const int c, char *dest){
+  switch(c){
+    case KEY_TAB:
+      expand_tab(dest);
+      break;
+    default:
+      dest[0] = c;
+  }
+  //dest[strlen(dest)] = 0; //< ?
+}
+
 static void 
 expand_tab(char *dest){
   int i = 0;
@@ -164,41 +178,47 @@ expand_tab(char *dest){
     dest[i] = ' ';
     i++;
   }
-  dest[i] = 0;
 }
 
-void
+
+/*
+ * Needs to be overhauled
+ */
+int
 delete_to_input_wh(windowhandle *wh){
   assert(is_wh_type(wh, WH_INPUT));
   char *input = wh->data.input.input;
   size_t length = input != NULL ? strlen(input) : 0;
-  if(length == 0) return;
+  if(length == 0) return 0;
   input[length-1] = 0;
+  return 1;
 }
 
-void
+int
 write_to_input_wh(windowhandle *wh, int ch){
   assert(is_wh_type(wh, WH_INPUT));
+
   char *input = wh->data.input.input;
   size_t length = input != NULL ? strlen(input) : 0;
 
+
   char buf[INPUT_MAX] = {0};
-  switch(ch){
-    case KEY_TAB:
-      expand_tab(buf);
-      break;
-    default:
-      buf[0] = ch;
-  }
+  sanitize(ch, buf);
+
   size_t add = strlen(buf);
+  size_t pos = MIN(wh->curs.x + wh->data.input.cin - get_border_offset(wh), length); //inline position
+                                                                                     //
   char *r = (char *)realloc(input, sizeof(char) * (1 + add + length));
   if(r == NULL){
     endwin();
     perror("realloc");
     exit(EXIT_FAILURE);
   }
-  memcpy(r + length, buf, add + 1);
+  memmove(r + pos + add, r + pos, length - pos + 1);
+  memcpy(r + pos, buf, add);
   wh->data.input.input = r;
+
+  return add;
 }
 
 
@@ -238,10 +258,9 @@ input_wh_updater(windowhandle *wh){
   mvwprintw(wh->win, border_offset, border_offset, "%.*s", width, line + start);
   wattroff(wh->win, A_DIM);
 
-  //If something has been typed put our cursor at the end of the typed stuff
-  if(line != d->default_text)
-    getyx(wh->win, wh->curs.y, wh->curs.x); 
-
+  //Left-clamp
+  if(line != d->default_text && wh->curs.x > strlen(line))
+    wh->curs.x = strlen(line) + border_offset;
   wmove(wh->win, wh->curs.y, wh->curs.x);
   queue_wh_if_visible(wh);
 

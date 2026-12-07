@@ -32,7 +32,7 @@
 #define NCH_DEFAULT_INPUT_FLAGS       (NCH_DEFAULT_FLAGS  | NCH_ENABLE_MOUSE)
 #define NCH_DEFAULT_TEXTAREA_FLAGS    (NCH_DEFAULT_FLAGS  | NCH_ENABLE_MOUSE | NCH_SCROLLABLE | NCH_XSCROLLABLE)
 
-#define NCH_HL_PAIR 1
+#define NCH_HL_PAIR 100
 #define NCH_HL_COL COLOR_PAIR(NCH_HL_PAIR)
 
 #define CTRL_C 0x3
@@ -309,9 +309,10 @@ int toggle_checkbutton(windowhandle *wh);
 
 /*
  * writes the the thingymajig, you get it
+ * returns number of characters written/deleted
  */
-void write_to_input_wh(windowhandle *wh, int ch);
-void delete_to_input_wh(windowhandle *wh);
+int write_to_input_wh(windowhandle *wh, int ch);
+int delete_to_input_wh(windowhandle *wh);
 /*
  *Initializes @wh with default values
  * sets the type to @type and inferences the updater based on the type
@@ -360,9 +361,9 @@ void delete_textarea_wh(windowhandle *wh);
 
 
 /* Misc/util functions */
- #define NCH_HL_PAIR 1
 
 static inline void nch_set_hl_color(short fg, short bg) { init_pair(NCH_HL_PAIR, fg, bg); }
 void for_each(void *items, size_t size, size_t n, void (*operation)(void *item));
+
 
 #endif
