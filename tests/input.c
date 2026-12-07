@@ -1,0 +1,144 @@
+#include <criterion/criterion.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "../src/nchelper.h"
+
+static SCREEN *screen;
+static FILE *term_in, *term_out;
+
+static void setup(void){
+  term_in  = fopen("/dev/null", "r");
+  term_out = fopen("/dev/null", "w");
+  cr_assert_not_null(term_in);
+  cr_assert_not_null(term_out);
+  screen = newterm("xterm", term_out, term_in);
+  cr_assert_not_null(screen);
+  set_term(screen);
+}
+
+static void teardown(void){
+  endwin();
+  delscreen(screen);
+  fclose(term_in);
+  fclose(term_out);
+}
+
+TestSuite(library, .init = setup, .fini = teardown);
+
+static void type_str(windowhandle *wh, const char *s){
+  while(*s)
+    write_to_input_wh(wh, *s++);
+}
+
+static void make_input(windowhandle *wh, int cols){
+  init_wh(wh, WH_INPUT);
+  wh->win = newwin(3, cols, 0, 0);
+  cr_assert_not_null(wh->win);
+}
+
+/* text inside the border, trailing blanks removed */
+static void expect_inside(windowhandle *wh, const char *expected){
+  char got[128];
+  int n = getmaxx(wh->win) - 2;
+  for(int x = 0; x < n; x++)
+    got[x] = (char)(mvwinch(wh->win, 1, x + 1) & A_CHARTEXT);
+  while(n > 0 && got[n-1] == ' ') n--;
+  got[n] = '\0';
+  cr_expect_str_eq(got, expected);
+}
+
+Test(library, input_write_and_delete){
+  windowhandle wh;
+  init_wh(&wh, WH_INPUT);
+  delete_to_input_wh(&wh); /* delete on empty is a no-op */
+  cr_expect_str_eq(wh.data.input.input, "");
+
+  type_str(&wh, "abcdefghijklmnopqrstuvwxyz0123456789"); /* past 24 */
+  cr_expect_str_eq(wh.data.input.input, "abcdefghijklmnopqrstuvwxyz0123456789");
+  delete_to_input_wh(&wh);
+  cr_expect_str_eq(wh.data.input.input, "abcdefghijklmnopqrstuvwxyz012345678");
+  free(wh.data.input.input);
+}
+
+Test(library, input_tab_expands){
+  windowhandle wh;
+  init_wh(&wh, WH_INPUT);
+  type_str(&wh, "a\tb");
+  cr_expect_eq(strlen(wh.data.input.input), (size_t)TABSIZE + 2);
+  cr_expect_eq(strspn(wh.data.input.input + 1, " "), (size_t)TABSIZE);
+  free(wh.data.input.input);
+}
+
+Test(library, input_visible_again_after_deleting){
+  windowhandle wh;
+  make_input(&wh, 10); /* 8 columns inside */
+  type_str(&wh, "abcdefghijklmnop");
+  for(int i = 0; i < 20; i++)
+    input_wh_updater(&wh); /* let it scroll */
+  for(int i = 0; i < 14; i++)
+    delete_to_input_wh(&wh);
+  input_wh_updater(&wh);
+  expect_inside(&wh, "ab");
+  free(wh.data.input.input);
+}
+
+Test(library, cursor_is_clamped_and_scrolls){
+  int32_t rin = 0, cin = 0;
+  cursor curs = {99, 0};
+  binding_info_t info = {
+    .flags = NCH_SCROLLABLE, .border_offset = 1, .my = 5, .mx = 10,
+    .rmax = 10, .cmax = 5, .rin = &rin, .cin = &cin, .curs = &curs
+  };
+  bind_wh_cursor(&info);
+  cr_expect_eq(curs.y, 3);
+  cr_expect_eq(curs.x, 1);
+  cr_expect_eq(rin, 1);
+}
+
+Test(library, bind_cursor_reports_changes){
+  int32_t rin = 0, cin = 0;
+  cursor curs = {99, 99};
+  binding_info_t info = {
+    .border_offset = 1, .my = 5, .mx = 10,
+    .rmax = 10, .cmax = 5, .rin = &rin, .cin = &cin, .curs = &curs
+  };
+  cr_expect_neq(bind_wh_cursor(&info), 0);
+}
+
+Test(library, scroll_is_clamped){
+  windowhandle wh;
+  init_wh(&wh, WH_SELECTION);
+  wh.flags = NCH_SCROLLABLE;
+  wh.win = newwin(5, 10, 0, 0); /* 3 rows inside */
+  wh.data.selection.entries_count = 10;
+
+  scroll_wh(&wh, -5);
+  cr_expect_eq(wh.data.selection.rin, 0);
+  scroll_wh(&wh, 100);
+  cr_expect_eq(wh.data.selection.rin, 7);
+}
+
+Test(library, mouse_finds_nested_leaf){
+  windowhandle root, inner, kids[2], mid[1];
+  init_wh(&kids[0], WH_CHECKBUTTON);
+  init_wh(&kids[1], WH_CHECKBUTTON);
+  kids[0].win = newwin(3, 20, 2, 2);
+  kids[1].win = newwin(3, 20, 5, 2);
+
+  init_wh(&inner, WH_CONTAINER);
+  inner.win = newwin(10, 30, 1, 1);
+  inner.data.container = (container_wh_data){.children = kids, .children_count = 2};
+  mid[0] = inner;
+
+  init_wh(&root, WH_CONTAINER);
+  root.win = newwin(20, 60, 0, 0);
+  root.data.container = (container_wh_data){.children = mid, .children_count = 1};
+
+  mouse_event ev = {.y = 6, .x = 4};
+  cr_expect_eq(find_mouse_event_window(&root, 1, ev), 0);
+  cr_expect_eq(get_focused_leaf(&root), &kids[1]);
+
+  ev = (mouse_event){.y = 23, .x = 79};
+  cr_expect_eq(find_mouse_event_window(&root, 1, ev), -1);
+}

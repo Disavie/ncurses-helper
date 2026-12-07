@@ -186,7 +186,7 @@ write_to_input_wh(windowhandle *wh, int ch){
   size_t length = input != NULL ? strlen(input) : 0;
 
   char buf[INPUT_MAX] = {0};
-  switch((char)ch){
+  switch(ch){
     case KEY_TAB:
       expand_tab(buf);
       break;
@@ -220,7 +220,6 @@ input_wh_updater(windowhandle *wh){
   assert(is_wh_flag_set(wh, NCH_SCROLLABLE) == 0);
 
   const int width  = mx - (border_offset*2);
-  const int height = my - (border_offset*2);
   int rin = 0;
   const char *line = (d->input != NULL && (strcmp(d->input,"") != 0)) ? d->input : d->default_text;
   binding_info_t binfo = {
@@ -277,8 +276,7 @@ checkbutton_wh_updater(windowhandle *wh){
   static const char *const button = "[ ]";
   checkbutton_wh_data *d = (checkbutton_wh_data *)&wh->data;
 
-  int my, mx;
-  getmaxyx(wh->win,my, mx);
+  int mx = getmaxx(wh->win);
   int border_offset = get_border_offset(wh);
 
   if(d->is_enabled)wattroff(wh->win, A_DIM);
@@ -287,7 +285,6 @@ checkbutton_wh_updater(windowhandle *wh){
 
 
   const int width  = mx - (border_offset*2);
-  const int height = my - (border_offset*2);
   const int butt_hole_idx = strchr(button, ' ') - button; // <Haha worlds funniest name
   const char fill = d->is_checked == 0 ? d->empty_char : d->filled_char;
   const char *display_text = d->display_text != NULL ? d->display_text : "";
@@ -329,8 +326,10 @@ container_wh_updater(windowhandle *wh){
 
 int
 bind_wh_cursor(binding_info_t *info){
-  binding_info_t cpy = {0};
-  memcpy(&cpy, info, sizeof(binding_info_t));
+
+  const cursor curs_cpy = *info->curs; 
+  const int rin_cpy = *info->rin;
+  const int cin_cpy = *info->cin;
 
   const int width = info->mx - (info->border_offset *2);
   const int height = info->my - (info->border_offset *2);
@@ -372,8 +371,8 @@ bind_wh_cursor(binding_info_t *info){
         (*info->cin)++;
     info->curs->x = right;
   }
-  return memcmp(&cpy, info, sizeof(binding_info_t));
-}
+  return curs_cpy.y != info->curs->y || curs_cpy.x != info->curs->x
+      || rin_cpy != *info->rin || cin_cpy != *info->cin;}
 
 
 void selection_wh_updater(windowhandle *wh){
@@ -592,7 +591,6 @@ scroll_wh(windowhandle *wh, int dy){
 
 windowhandle *
 get_focused_leaf(windowhandle *wh){
-  assert(is_wh_type(wh, WH_CONTAINER) == 1);
   while(is_wh_type(wh, WH_CONTAINER))
     wh = &wh->data.container.children[wh->data.container.active_child];
   return wh;

@@ -13,8 +13,6 @@ static char *words[];
 static const int words_count;
 static char *words2[];
 static const int words_count2;
-static char *words3[];
-static const int words_count3;
 static char *sample_entries[];
 static const int sample_entries_count;
 
@@ -339,62 +337,6 @@ static char *words2[] = {
 
 static const int words_count2 = sizeof(words2) / sizeof(words2[0]);
 
-static char *words3[] = {
-    "notes on the game of backgammon\n",
-    "this article is about the board game for two players. it covers the board, setup, and basic movement.\n",
-    "a folding board with long narrow triangles, two sets of checkers, and dice.\n",
-    "a travel backgammon set\n",
-    "left to right: dice cup, light checkers, doubling cube, dark checkers\n",
-    "origin: descended from much older race games\n",
-    "genres \n",
-    "\n",
-    "board game\n",
-    "race game\n",
-    "dice game\n",
-    "\n",
-    "players 2\n",
-    "chance dice rolling\n",
-    "skills strategy, tactics, probability\n",
-    "\n",
-    "backgammon is a race between two players who move their checkers around a board according to the roll of two dice. each player tries to bring all of their checkers into their own home board and then remove them. the first player to remove every checker wins. luck decides which numbers come up, but skill decides how those numbers are used, and over a long match the stronger player will usually come out ahead.\n",
-    "\n",
-    "race games played with dice and counters are among the oldest games known. the form of backgammon played today took shape over many centuries, and the doubling cube, which raises the stakes during a game, was added in the 1920s.\n",
-    "\n",
-    "the game is popular in many parts of the world, especially around the eastern mediterranean, where it is a common sight in cafes. computer programs have also studied it closely and changed how experts think about many opening moves.\n",
-    "rules\n",
-    "main idea: race your checkers home\n",
-    "\n",
-    "the board has 24 narrow triangles called points. they are grouped into four sets of six, and a raised strip down the middle is called the bar.\n",
-    "setup\n",
-    "setup at the start of a backgammon game\n",
-    "\n",
-    "each player has 15 checkers. counting from their own side, a player places two checkers on the 24 point, five on the 13 point, three on the 8 point, and five on the 6 point. the two players move in opposite directions.\n",
-    "\n",
-    "13 14 15 16 17 18 | 19 20 21 22 23 24\n",
-    "x  .  .  .  o  .  | o  .  .  .  .  x\n",
-    "x  .  .  .  o  .  | o  .  .  .  .  x\n",
-    "x  .  .  .  o  .  | o  .  .  .  .  .\n",
-    "x  .  .  .  .  .  | o  .  .  .  .  .\n",
-    "x  .  .  .  .  .  | o  .  .  .  .  .\n",
-    "                  |\n",
-    "o  .  .  .  .  .  | x  .  .  .  .  .\n",
-    "o  .  .  .  .  .  | x  .  .  .  .  .\n",
-    "o  .  .  .  x  .  | x  .  .  .  .  .\n",
-    "o  .  .  .  x  .  | x  .  .  .  .  o\n",
-    "o  .  .  .  x  .  | x  .  .  .  .  o\n",
-    "12 11 10 9  8  7  | 6  5  4  3  2  1\n",
-    "the starting position seen from the side of player x\n",
-    "\n",
-    "movement\n",
-    "\n",
-    "the two dice are treated as separate moves, which may be made with one checker or two. a checker may not land on a point held by two or more enemy checkers. rolling doubles lets the player make four moves of the number shown instead of two.\n",
-    "\n",
-    "a single checker on a point is called a blot. if an enemy checker lands on it, the blot is moved to the bar and must enter again from the start before its owner may move any other checker.\n",
-    "\n",
-    "once all 15 checkers are in the home board, the player may begin bearing them off. the game ends as soon as one player has removed them all."
-};
-
-static const int words_count3 = sizeof(words3) / sizeof(words3[0]);
 
 
 static char *sample_entries[] = {
