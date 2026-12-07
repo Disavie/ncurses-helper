@@ -190,7 +190,8 @@ main (int argc, char * argv[]){
                 {
                   windowhandle *awh = get_focused_leaf(&handles[active]);
                   if(is_wh_type(awh, WH_INPUT)){
-                    delete_to_input_wh(awh);
+                    int c = delete_to_input_wh(awh);
+                    handles[active].curs.x -= c;
                   }
                   break;
                 }

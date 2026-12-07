@@ -11,8 +11,8 @@
 #include "nchelper.h"
 
 static inline void queue_wh_if_visible(windowhandle *wh);
-static void expand_tab(char *dest);
-static void sanitize(const int c,char *dest);
+static void expand_tab(char *dest, size_t n);
+static void sanitize(const int c,char *dest, size_t n);
 
 
 static inline void queue_wh_if_visible(windowhandle *wh){
@@ -160,27 +160,24 @@ toggle_checkbutton(windowhandle *wh){
 }
 
 static void
-sanitize(const int c, char *dest){
+sanitize(const int c, char *dest, size_t n){
   switch(c){
     case KEY_TAB:
-      expand_tab(dest);
+      expand_tab(dest, n);
       break;
     default:
       dest[0] = c;
   }
-  //dest[strlen(dest)] = 0; //< ?
 }
 
 static void 
-expand_tab(char *dest){
+expand_tab(char *dest, size_t n){
   int i = 0;
-  while(i < TABSIZE){
+  while(i < TABSIZE && i < n){
     dest[i] = ' ';
     i++;
   }
 }
-
-
 /*
  * Needs to be overhauled
  */
@@ -190,7 +187,10 @@ delete_to_input_wh(windowhandle *wh){
   char *input = wh->data.input.input;
   size_t length = input != NULL ? strlen(input) : 0;
   if(length == 0) return 0;
-  input[length-1] = 0;
+
+  size_t pos = MIN(wh->curs.x + wh->data.input.cin - get_border_offset(wh), length); //inline position
+  size_t remain_len = strlen(input + pos + 1);
+  memmove(input + pos, input + pos + 1, remain_len + 1);
   return 1;
 }
 
@@ -203,7 +203,7 @@ write_to_input_wh(windowhandle *wh, int ch){
 
 
   char buf[INPUT_MAX] = {0};
-  sanitize(ch, buf);
+  sanitize(ch, buf, INPUT_MAX);
 
   size_t add = strlen(buf);
   size_t pos = MIN(wh->curs.x + wh->data.input.cin - get_border_offset(wh), length); //inline position
