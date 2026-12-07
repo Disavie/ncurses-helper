@@ -43,6 +43,9 @@ init_wh(windowhandle *wh, wh_type type){
     case WH_CHECKBUTTON:
       init_checkbutton_wh(wh);
       break;
+    case WH_SUBMITBUTTON:
+      init_submitbutton_wh(wh);
+      break;
     case WH_INPUT:
       init_input_wh(wh);
       break;
@@ -79,6 +82,13 @@ init_checkbutton_wh(windowhandle *wh){
   wh->data.checkbutton.is_enabled = 1;
   wh->data.checkbutton.empty_char = ' ';
   wh->data.checkbutton.filled_char = 'x';
+}
+
+void
+init_submitbutton_wh(windowhandle *wh){
+  wh->updater = submitbutton_wh_updater;
+  wh->flags = NCH_DEFAULT_SUBMITBUTTON_FLAGS;
+  wh->data.submitbutton.is_enabled = 1;
 }
 
 void
@@ -165,8 +175,6 @@ sanitize(int c, char *dest, size_t n){
     case KEY_TAB:
       expand_tab(dest, n);
       break;
-    case KEY_ENTER:
-      c = 0;
     default:
       dest[0] = c;
   }
@@ -197,6 +205,7 @@ delete_to_input_wh(windowhandle *wh){
 int
 write_to_input_wh(windowhandle *wh, int ch){
   assert(is_wh_type(wh, WH_INPUT));
+  assert(ch != KEY_ENTER); //<Not the job of this function
 
   char *input = wh->data.input.input;
   size_t length = input != NULL ? strlen(input) : 0;
@@ -207,7 +216,6 @@ write_to_input_wh(windowhandle *wh, int ch){
 
   size_t add = strlen(buf);
   size_t pos = MIN(wh->curs.x + wh->data.input.cin - get_border_offset(wh), length); //inline position
-                                                                                     //
   char *r = (char *)realloc(input, sizeof(char) * (1 + add + length));
   if(r == NULL){
     endwin();
@@ -282,6 +290,32 @@ textarea_wh_updater(windowhandle *wh){
   wmove(wh->win, wh->curs.y, wh->curs.x);
   queue_wh_if_visible(wh);
   */
+}
+void
+submitbutton_wh_updater(windowhandle *wh){
+  assert(is_wh_type(wh, WH_SUBMITBUTTON) == 1);
+  generic_wh_updater(wh);
+  //used for computing width, not actually printed
+  static const char *const button = "[  ]";
+  submitbutton_wh_data *d = (submitbutton_wh_data *)&wh->data;
+
+  int mx = getmaxx(wh->win);
+  int border_offset = get_border_offset(wh);
+
+  if(d->is_enabled)wattroff(wh->win, A_DIM);
+  else wattron(wh->win, A_DIM);
+  //TODO generalize ^this maybe with flag? and but it into apply decorations
+
+  const int width  = mx - (border_offset*2);
+  const char *display_text = d->display_text != NULL ? d->display_text : "";
+  const int text_width = width > strlen(button) ? width - strlen(button) : 0;
+  //Note to self I should probably get into the habit of marking things that
+  //can be const as const
+  
+  mvwprintw(wh->win, border_offset, border_offset, "[ %.*s ]", text_width, display_text);
+
+  wmove(wh->win, wh->curs.y, wh->curs.x);
+  queue_wh_if_visible(wh);
 }
 
 void
@@ -644,6 +678,9 @@ delete_wh(windowhandle *wh){
     case WH_CHECKBUTTON:
       delete_checkbutton_wh(wh);
       break;
+    case WH_SUBMITBUTTON:
+      delete_submitbutton_wh(wh);
+      break;
     case WH_INPUT:
       delete_input_wh(wh);
       break;
@@ -672,6 +709,9 @@ void delete_container_wh(windowhandle *wh){
 }
 void delete_checkbutton_wh(windowhandle *wh){
   ;
+}
+void delete_submitbutton_wh(windowhandle *wh){
+ ;
 }
 void delete_input_wh(windowhandle *wh){
   free(wh->data.input.input);

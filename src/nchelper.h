@@ -23,14 +23,15 @@
 
 #define NCH_SELECTION_WRAP      (UINT64_C(1) << 32)
 
-#define NCH_DEFAULT_FLAGS             (NCH_SHOW_CURSOR    | NCH_IS_VISIBLE | NCH_HIGHTLIGHT_ACTIVE)
-#define NCH_DEFAULT_BUFFER_FLAGS      (NCH_DEFAULT_FLAGS  | NCH_SCROLLABLE | NCH_XSCROLLABLE)
-#define NCH_DEFAULT_SELECTION_FLAGS   ((NCH_DEFAULT_FLAGS | NCH_SCROLLABLE) & ~NCH_SHOW_CURSOR)
-#define NCH_DEFAULT_CHECKBUTTON_FLAGS ((NCH_DEFAULT_FLAGS | NCH_ENABLE_MOUSE) & ~NCH_SHOW_CURSOR)
-#define NCH_DEFAULT_CONTAINER_FLAGS   (((NCH_DEFAULT_FLAGS | NCH_SCROLLABLE | NCH_ENABLE_MOUSE)\
-                                      & ~(NCH_SHOW_CURSOR | NCH_HIGHTLIGHT_ACTIVE)))
-#define NCH_DEFAULT_INPUT_FLAGS       (NCH_DEFAULT_FLAGS  | NCH_ENABLE_MOUSE)
-#define NCH_DEFAULT_TEXTAREA_FLAGS    (NCH_DEFAULT_FLAGS  | NCH_ENABLE_MOUSE | NCH_SCROLLABLE | NCH_XSCROLLABLE)
+#define NCH_DEFAULT_FLAGS              (NCH_SHOW_CURSOR    | NCH_IS_VISIBLE | NCH_HIGHTLIGHT_ACTIVE)
+#define NCH_DEFAULT_BUFFER_FLAGS       (NCH_DEFAULT_FLAGS  | NCH_SCROLLABLE | NCH_XSCROLLABLE)
+#define NCH_DEFAULT_SELECTION_FLAGS    ((NCH_DEFAULT_FLAGS | NCH_SCROLLABLE) & ~NCH_SHOW_CURSOR)
+#define NCH_DEFAULT_CHECKBUTTON_FLAGS  ((NCH_DEFAULT_FLAGS | NCH_ENABLE_MOUSE) & ~NCH_SHOW_CURSOR)
+#define NCH_DEFAULT_SUBMITBUTTON_FLAGS ((NCH_DEFAULT_FLAGS | NCH_ENABLE_MOUSE) & ~NCH_SHOW_CURSOR)
+#define NCH_DEFAULT_CONTAINER_FLAGS    (((NCH_DEFAULT_FLAGS | NCH_SCROLLABLE | NCH_ENABLE_MOUSE)\
+                                       & ~(NCH_SHOW_CURSOR | NCH_HIGHTLIGHT_ACTIVE)))
+#define NCH_DEFAULT_INPUT_FLAGS        (NCH_DEFAULT_FLAGS  | NCH_ENABLE_MOUSE)
+#define NCH_DEFAULT_TEXTAREA_FLAGS     (NCH_DEFAULT_FLAGS  | NCH_ENABLE_MOUSE | NCH_SCROLLABLE | NCH_XSCROLLABLE)
 
 #define NCH_HL_PAIR 100
 #define NCH_HL_COL COLOR_PAIR(NCH_HL_PAIR)
@@ -71,6 +72,7 @@ typedef enum{
   WH_SELECTION,
   WH_CONTAINER,
   WH_CHECKBUTTON,
+  WH_SUBMITBUTTON,
   WH_INPUT,           //analogous (thats spelled wrong) to html input (single line)
   WH_TEXTAREA         //analogus(?) textarea where it is multi-lines
 }wh_type;
@@ -91,6 +93,16 @@ typedef struct{
 typedef struct{
   //TODO
 }textarea_wh_data;
+
+typedef struct{
+  /*functionality*/
+  int is_enabled; // <Is the button allowed to be toggled?
+  void (*action)(void *arg);
+
+  /* [display_text] */
+  const char *display_text;
+
+}submitbutton_wh_data;
 
 typedef struct{
   /*functionality*/
@@ -133,6 +145,7 @@ typedef union{
   selection_wh_data selection;
   container_wh_data container;
   checkbutton_wh_data checkbutton;
+  submitbutton_wh_data submitbutton;
   input_wh_data input;
   textarea_wh_data textarea;
 }generic_wh_data;
@@ -325,6 +338,7 @@ void init_buffer_wh(windowhandle *wh);
 void init_selection_wh(windowhandle *wh);
 void init_container_wh(windowhandle *wh);
 void init_checkbutton_wh(windowhandle *wh);
+void init_submitbutton_wh(windowhandle *wh);
 void init_input_wh(windowhandle *wh);
 void init_textarea_wh(windowhandle *wh);
 
@@ -340,6 +354,7 @@ void buffer_wh_updater(windowhandle *wh);
 void fast_scrollable_wh_updater(windowhandle *wh); // ? Is shit need to fix
 void container_wh_updater(windowhandle *wh);
 void checkbutton_wh_updater(windowhandle *wh);
+void submitbutton_wh_updater(windowhandle *wh);
 void input_wh_updater(windowhandle *wh);
 void textarea_wh_updater(windowhandle *wh);
 
@@ -355,6 +370,7 @@ void delete_buffer_wh(windowhandle *wh);
 void delete_selection_wh(windowhandle *wh);
 void delete_container_wh(windowhandle *wh);
 void delete_checkbutton_wh(windowhandle *wh);
+void delete_submitbutton_wh(windowhandle *wh);
 void delete_input_wh(windowhandle *wh);
 void delete_textarea_wh(windowhandle *wh);
 

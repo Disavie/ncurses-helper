@@ -26,7 +26,11 @@ find_max_len(char **strs, size_t n){
   }
   return max;
 }
-//I think this is fucked I'll redo it tomorrow
+
+void die(void *die){
+  endwin();
+  exit(1);
+}
 
 int
 main (int argc, char * argv[]){
@@ -43,7 +47,7 @@ main (int argc, char * argv[]){
   use_default_colors();
   mousemask(ALL_MOUSE_EVENTS & ~REPORT_MOUSE_POSITION,NULL);
 
-  nch_set_hl_color(COLOR_GREEN, -1);
+  nch_set_hl_color(-1, -1);
   static int c;
   refresh();
 
@@ -91,12 +95,20 @@ main (int argc, char * argv[]){
   input2.title = "Input Box but xScroll";
   input2.flags |= NCH_XSCROLLABLE;
 
+  get_bottom_left_corner(&input2, &starty, &startx);
+  windowhandle exit_button;
+  init_wh(&exit_button, WH_SUBMITBUTTON);
+  exit_button.win = create_window(starty, startx, 3, mx2/2);
+  exit_button.data.submitbutton.display_text = "exit";
+  exit_button.data.submitbutton.action = die;
+
   windowhandle container_of_buttons;
   init_wh(&container_of_buttons, WH_CONTAINER);
   get_bottom_left_corner(&selectionbox, &starty, &startx);
   container_of_buttons.win = create_window(starty,  startx, my2/2, mx2/2);
   container_of_buttons.title = "Container Of The Buttons!";
   assert(is_wh_flag_set(&container_of_buttons, NCH_ENABLE_MOUSE) == 1);
+
 
 
   int width, height;
@@ -169,8 +181,8 @@ main (int argc, char * argv[]){
 
 
   wh.data.container = (container_wh_data){
-  .children = (windowhandle []){selectionbox, input, input2, container_of_buttons, scrollable_buffer},
-  .children_count = 5,
+  .children = (windowhandle []){selectionbox, input, input2, exit_button, container_of_buttons, scrollable_buffer},
+  .children_count = 6,
   };
   wh.updater(&wh);
 
@@ -212,6 +224,8 @@ main (int argc, char * argv[]){
                     windowhandle *awh = get_focused_leaf(&handles[active]);
                     if(is_wh_type(awh, WH_CHECKBUTTON)){
                       toggle_checkbutton(awh);
+                    }else if (is_wh_type(awh, WH_SUBMITBUTTON)){
+                      awh->data.submitbutton.action(NULL);
                     }
                     snap_cursor_to_click(&handles[active], ev);
                   }
