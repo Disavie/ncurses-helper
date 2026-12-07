@@ -23,6 +23,7 @@ init_wh(windowhandle *wh, wh_type type){
   wh->border_type = BORDER_ON;
   wh->curs = (cursor){0, 0};
   wh->flags = NCH_DEFAULT_FLAGS;
+  wh->is_focused = 0;
   memset(&wh->data, 0, sizeof(wh->data));
 
   wh->type = type;
@@ -71,7 +72,6 @@ init_container_wh(windowhandle *wh){
 void
 init_checkbutton_wh(windowhandle *wh){
   wh->updater = checkbutton_wh_updater;
-  wh->data.checkbutton.toggle = toggle_checkbutton;
   wh->flags = NCH_DEFAULT_CHECKBUTTON_FLAGS;
   wh->data.checkbutton.is_enabled = 1;
   wh->data.checkbutton.empty_char = ' ';
@@ -84,7 +84,6 @@ init_input_wh(windowhandle *wh){
   wh->flags = NCH_DEFAULT_INPUT_FLAGS;
   wh->data.input.default_text = "";
   wh->data.input.input = (char *)calloc(1, 1);
-  wh->data.input.write = write_to_input_wh;
 }
 
 void
@@ -96,9 +95,6 @@ init_textarea_wh(windowhandle *wh){
 
 void
 wh_focus(windowhandle *wh){
-  while(wh->type == WH_CONTAINER)
-    wh = &wh->data.container.children[wh->data.container.active_child];
-
   curs_set((wh->flags & NCH_SHOW_CURSOR) != 0);
   //wattrset(wh->win,(wh->flags & NCH_DIM_INACTIVE) != 0);
   wmove(wh->win, wh->curs.y, wh->curs.x);
@@ -109,18 +105,11 @@ void
 wh_apply_decorations(const windowhandle *wh){
   curs_set(0);
   int mx = getmaxx(wh->win);
+
   if(wh->border_type == BORDER_ON)
     box(wh->win, 0, 0);
   if(wh->flags & NCH_SHOW_TITLE)
     mvwprintw(wh->win, 0, (mx - strlen(wh->title))/2, "%s", wh->title);
-  /* //TODO
-  if(wh->flags & NCH_DIM_INACTIVE){
-    if(wh->is_active)
-      wattroff(wh->win, A_DIM);
-    else
-      wattron(wh->win, A_DIM);
-  }
-  */
 }
 
 WINDOW *
@@ -134,8 +123,11 @@ create_window(int y, int x, int my, int mx){
 
 void 
 generic_wh_updater(windowhandle *wh){
+  const int dim = (wh->flags & NCH_DIM_INACTIVE) && !wh->is_focused;
+  wbkgdset(wh->win, ' ' | (dim ? A_DIM : A_NORMAL));
   werase(wh->win);
   wh_apply_decorations(wh);
+
 }
 
 void
@@ -309,6 +301,10 @@ container_wh_updater(windowhandle *wh){
   if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
 
   windowhandle *active = &d->children[d->active_child];
+  for(int i = 0; i < d->children_count; i++){
+    d->children[i].is_focused = wh->is_focused && i == d->active_child;
+  }
+
   //Pass cursor info to child to let them handle it
   active->curs = wh->curs;
 

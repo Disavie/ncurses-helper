@@ -64,6 +64,7 @@ main (int argc, char * argv[]){
   wh.title = "Container 1";
   wh.border_type = BORDER_ON;
   wh.flags |= (NCH_ENABLE_MOUSE | NCH_SHOW_TITLE | NCH_REVERSE_SCROLL);
+  wh.is_focused = 1;
 
   int sy2, sx2;
   get_inside_top_left_corner(&wh, &sy2, &sx2);
@@ -182,7 +183,7 @@ main (int argc, char * argv[]){
   mouse_event ev;
   for(;;){
     handles[active].updater(handles+active);
-    wh_focus(&handles[active]);
+    wh_focus(get_focused_leaf(&handles[active]));
     doupdate();
 
     c = getch();

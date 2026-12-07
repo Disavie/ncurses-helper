@@ -82,7 +82,6 @@ typedef struct{
   char *input;              //upon init this gets malloc'd instantly, must be freed
   const char *default_text; //Text shown (in dim) when there is no input
   int32_t cin;
-  void (*write)(windowhandle *wh, int ch);
 }input_wh_data;
 
 typedef struct{
@@ -93,7 +92,6 @@ typedef struct{
   /*functionality*/
   int is_checked; // <Is it currently checked
   int is_enabled; // <Is the button allowed to be toggled?
-  int (*toggle)(windowhandle *wh);
 
   /* [ ] display_text */
   const char *display_text;
@@ -145,7 +143,7 @@ typedef struct windowhandle{
   uint64_t flags;
   char *title;
   border_type border_type;
-  uint8_t is_active;
+  uint8_t is_focused;
 
   generic_wh_data data;
 
