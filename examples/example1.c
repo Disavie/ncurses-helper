@@ -28,12 +28,6 @@ find_max_len(char **strs, size_t n){
   }
   return max;
 }
-//I think this is fucked I'll redo it tomorrow
-void for_each(void **items, size_t size, size_t n, void (*operation)(void *item)){
-  for(size_t i = 0; i < n; i++){
-    operation(items+(i * size));
-  }
-}
 
 int
 main (int argc, char * argv[]){

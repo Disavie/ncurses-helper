@@ -346,11 +346,18 @@ void textarea_wh_updater(windowhandle *wh);
  * that stuff also gets freed (hopefully...)
  *
  */
-void delete_wh(windowhandle *wh, wh_type type);
+void delete_wh(windowhandle *wh);
 void delete_buffer_wh(windowhandle *wh);
 void delete_selection_wh(windowhandle *wh);
 void delete_container_wh(windowhandle *wh);
 void delete_checkbutton_wh(windowhandle *wh);
 void delete_input_wh(windowhandle *wh);
 void delete_textarea_wh(windowhandle *wh);
+
+
+
+/* Misc/util functions */
+
+void for_each(void *items, size_t size, size_t n, void (*operation)(void *item));
+
 #endif

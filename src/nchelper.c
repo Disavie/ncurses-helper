@@ -24,6 +24,7 @@ init_wh(windowhandle *wh, wh_type type){
   wh->curs = (cursor){0, 0};
   wh->flags = NCH_DEFAULT_FLAGS;
   wh->is_focused = 0;
+  wh->win = NULL;
   memset(&wh->data, 0, sizeof(wh->data));
 
   wh->type = type;
@@ -105,6 +106,8 @@ void
 wh_apply_decorations(const windowhandle *wh){
   curs_set(0);
   int mx = getmaxx(wh->win);
+  const int dim = (wh->flags & NCH_DIM_INACTIVE) && !wh->is_focused;
+  wbkgdset(wh->win, ' ' | (dim ? A_DIM : A_NORMAL));
 
   if(wh->border_type == BORDER_ON)
     box(wh->win, 0, 0);
@@ -123,8 +126,6 @@ create_window(int y, int x, int my, int mx){
 
 void 
 generic_wh_updater(windowhandle *wh){
-  const int dim = (wh->flags & NCH_DIM_INACTIVE) && !wh->is_focused;
-  wbkgdset(wh->win, ' ' | (dim ? A_DIM : A_NORMAL));
   werase(wh->win);
   wh_apply_decorations(wh);
 
@@ -298,6 +299,7 @@ container_wh_updater(windowhandle *wh){
 
   generic_wh_updater(wh);
 
+  //Refresh container?
   if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
 
   windowhandle *active = &d->children[d->active_child];
@@ -313,6 +315,7 @@ container_wh_updater(windowhandle *wh){
   //Where does the child want its cursor
   wh->curs = active->curs;
 
+  //Refresh active child?
   if(active->flags & NCH_IS_VISIBLE){
     wmove(active->win, active->curs.y, active->curs.x);
   }
@@ -590,4 +593,65 @@ get_focused_leaf(windowhandle *wh){
   while(is_wh_type(wh, WH_CONTAINER))
     wh = &wh->data.container.children[wh->data.container.active_child];
   return wh;
+}
+void
+for_each(void *items, size_t size, size_t n, void (*operation)(void *item)){
+  for(size_t i = 0; i < n; i++){
+    operation(items+(i * size));
+  }
+}
+
+
+
+
+
+void
+delete_wh(windowhandle *wh){
+  switch(wh->type){
+    case WH_BUFFER:
+      delete_buffer_wh(wh);
+      break;
+    case WH_SELECTION:
+      delete_selection_wh(wh);
+      break;
+    case WH_CONTAINER:
+      delete_container_wh(wh);
+      break;
+    case WH_CHECKBUTTON:
+      delete_checkbutton_wh(wh);
+      break;
+    case WH_INPUT:
+      delete_input_wh(wh);
+      break;
+    case WH_TEXTAREA:
+      delete_input_wh(wh);
+      break;
+    default:;
+  }
+  delwin(wh->win);
+  memset(wh, 0 , sizeof(*wh));
+}
+void
+delete_buffer_wh(windowhandle *wh){
+  ;
+}
+void delete_selection_wh(windowhandle *wh){
+  ;
+}
+static void __delete_wh(void *w){
+  delete_wh(w);
+}
+void delete_container_wh(windowhandle *wh){
+  for_each(wh->data.container.children, sizeof(windowhandle),
+      wh->data.container.children_count,
+      __delete_wh);
+}
+void delete_checkbutton_wh(windowhandle *wh){
+  ;
+}
+void delete_input_wh(windowhandle *wh){
+  free(wh->data.input.input);
+}
+void delete_textarea_wh(windowhandle *wh){
+ ;
 }

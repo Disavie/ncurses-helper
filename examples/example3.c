@@ -27,11 +27,6 @@ find_max_len(char **strs, size_t n){
   return max;
 }
 //I think this is fucked I'll redo it tomorrow
-void for_each(void **items, size_t size, size_t n, void (*operation)(void *item)){
-  for(size_t i = 0; i < n; i++){
-    operation(items+(i * size));
-  }
-}
 
 int
 main (int argc, char * argv[]){
@@ -233,9 +228,8 @@ main (int argc, char * argv[]){
     }
   }
 exit_loop:
-  delwin(wh.win);
-  delwin(selectionbox.win);
-  //leaks memory from the containers but i cba, ill make a thing that loops containers or maybe ill put the for each to use 
+  for(int i = 0; i < len; i++)
+    delete_wh(&handles[i]);
   endwin();
 
   return EXIT_SUCCESS;

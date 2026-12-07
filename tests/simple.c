@@ -353,3 +353,61 @@ Test(nch, scrollable_horizontal){ check_horizontal(buffer_wh_updater); }
 Test(nch, fast_draw)            { check_draw(fast_scrollable_wh_updater); }
 Test(nch, fast_vertical)        { check_vertical(fast_scrollable_wh_updater); }
 Test(nch, fast_horizontal)      { check_horizontal(fast_scrollable_wh_updater); }
+
+#include <criterion/criterion.h>
+#include "../src/nchelper.h"
+
+static void increment(void *item){
+  (*(int *)item)++;
+}
+
+Test(for_each, visits_every_element_once){
+  int nums[] = {1, 2, 3, 4};
+  int want[] = {2, 3, 4, 5};
+  for_each(nums, sizeof nums[0], 4, increment);
+  cr_expect_arr_eq(nums, want, sizeof want);
+}
+
+Test(for_each, stops_after_n){
+  int nums[] = {1, 2, 3, 4};
+  int want[] = {2, 3, 3, 4};
+  for_each(nums, sizeof nums[0], 2, increment);
+  cr_expect_arr_eq(nums, want, sizeof want);
+}
+
+Test(for_each, zero_items_never_calls){
+  int num = 7;
+  for_each(&num, sizeof num, 0, increment);
+  cr_expect_eq(num, 7);
+}
+
+typedef struct{
+  char pad[13];
+  int hits;
+} odd_t;
+
+static void hit(void *item){
+  ((odd_t *)item)->hits++;
+}
+
+Test(for_each, uses_element_size_as_stride){
+  odd_t items[3] = {0};
+  for_each(items, sizeof items[0], 3, hit);
+  for(int i = 0; i < 3; i++)
+    cr_expect_eq(items[i].hits, 1);
+}
+
+static const void *seen[3];
+static int seen_count;
+
+static void record(void *item){
+  seen[seen_count++] = item;
+}
+
+Test(for_each, passes_element_addresses_in_order){
+  const char *words[] = {"a", "b", "c"};
+  for_each(words, sizeof words[0], 3, record);
+  cr_assert_eq(seen_count, 3);
+  for(int i = 0; i < 3; i++)
+    cr_expect_eq(seen[i], (const void *)&words[i]);
+}
