@@ -12,7 +12,7 @@
 
 static inline void queue_wh_if_visible(windowhandle *wh);
 static void expand_tab(char *dest, size_t n);
-static void sanitize(const int c,char *dest, size_t n);
+static void sanitize(int c,char *dest, size_t n);
 
 
 static inline void queue_wh_if_visible(windowhandle *wh){
@@ -99,7 +99,6 @@ init_textarea_wh(windowhandle *wh){
 void
 wh_focus(windowhandle *wh){
   curs_set((wh->flags & NCH_SHOW_CURSOR) != 0);
-  //wattrset(wh->win,(wh->flags & NCH_DIM_INACTIVE) != 0);
   wmove(wh->win, wh->curs.y, wh->curs.x);
   wnoutrefresh(wh->win);
 }
@@ -160,11 +159,14 @@ toggle_checkbutton(windowhandle *wh){
 }
 
 static void
-sanitize(const int c, char *dest, size_t n){
+sanitize(int c, char *dest, size_t n){
+
   switch(c){
     case KEY_TAB:
       expand_tab(dest, n);
       break;
+    case KEY_ENTER:
+      c = 0;
     default:
       dest[0] = c;
   }
@@ -178,9 +180,7 @@ expand_tab(char *dest, size_t n){
     i++;
   }
 }
-/*
- * Needs to be overhauled
- */
+
 int
 delete_to_input_wh(windowhandle *wh){
   assert(is_wh_type(wh, WH_INPUT));

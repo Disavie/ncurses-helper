@@ -83,6 +83,14 @@ main (int argc, char * argv[]){
   input.title = "This is an input box";
 
 
+  get_bottom_left_corner(&input, &starty, &startx);
+  windowhandle input2;
+  init_wh(&input2, WH_INPUT);
+  input2.win = create_window(starty, startx, 3, mx2/2);
+  input2.data.input.default_text = "type something again";
+  input2.title = "Input Box but xScroll";
+  input2.flags |= NCH_XSCROLLABLE;
+
   windowhandle container_of_buttons;
   init_wh(&container_of_buttons, WH_CONTAINER);
   get_bottom_left_corner(&selectionbox, &starty, &startx);
@@ -161,8 +169,8 @@ main (int argc, char * argv[]){
 
 
   wh.data.container = (container_wh_data){
-  .children = (windowhandle []){selectionbox, input, container_of_buttons, scrollable_buffer},
-  .children_count = 4,
+  .children = (windowhandle []){selectionbox, input, input2, container_of_buttons, scrollable_buffer},
+  .children_count = 5,
   };
   wh.updater(&wh);
 
@@ -204,8 +212,6 @@ main (int argc, char * argv[]){
                     windowhandle *awh = get_focused_leaf(&handles[active]);
                     if(is_wh_type(awh, WH_CHECKBUTTON)){
                       toggle_checkbutton(awh);
-                      //Alternatively, you may do this
-                      //awh->data.checkbutton.toggle(awh); 
                     }
                     snap_cursor_to_click(&handles[active], ev);
                   }
