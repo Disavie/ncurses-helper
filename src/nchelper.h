@@ -11,25 +11,29 @@
 /*
  * windowhandle.flags 
  */
-#define NCH_SHOW_TITLE      (UINT64_C(1) << 0)
-#define NCH_ENABLE_MOUSE    (UINT64_C(1) << 1) 
-#define NCH_DIM_INACTIVE    (UINT64_C(1) << 2) // not implemented
-#define NCH_REVERSE_SCROLL  (UINT64_C(1) << 3) 
-#define NCH_SHOW_CURSOR     (UINT64_C(1) << 4) 
-#define NCH_IS_VISIBLE      (UINT64_C(1) << 5) 
-#define NCH_SCROLLABLE      (UINT64_C(1) << 6)
-#define NCH_XSCROLLABLE     (UINT64_C(1) << 7)
+#define NCH_SHOW_TITLE          (UINT64_C(1) << 0)
+#define NCH_ENABLE_MOUSE        (UINT64_C(1) << 1) 
+#define NCH_DIM_INACTIVE        (UINT64_C(1) << 2) 
+#define NCH_REVERSE_SCROLL      (UINT64_C(1) << 3) 
+#define NCH_SHOW_CURSOR         (UINT64_C(1) << 4) 
+#define NCH_IS_VISIBLE          (UINT64_C(1) << 5) 
+#define NCH_SCROLLABLE          (UINT64_C(1) << 6)
+#define NCH_XSCROLLABLE         (UINT64_C(1) << 7)
+#define NCH_HIGHTLIGHT_ACTIVE   (UINT64_C(1) << 8)
 
-#define NCH_SELECTION_WRAP  (UINT64_C(1) << 32)
+#define NCH_SELECTION_WRAP      (UINT64_C(1) << 32)
 
-#define NCH_DEFAULT_FLAGS             (NCH_SHOW_CURSOR    | NCH_IS_VISIBLE)
+#define NCH_DEFAULT_FLAGS             (NCH_SHOW_CURSOR    | NCH_IS_VISIBLE | NCH_HIGHTLIGHT_ACTIVE)
 #define NCH_DEFAULT_BUFFER_FLAGS      (NCH_DEFAULT_FLAGS  | NCH_SCROLLABLE | NCH_XSCROLLABLE)
 #define NCH_DEFAULT_SELECTION_FLAGS   ((NCH_DEFAULT_FLAGS | NCH_SCROLLABLE) & ~NCH_SHOW_CURSOR)
 #define NCH_DEFAULT_CHECKBUTTON_FLAGS ((NCH_DEFAULT_FLAGS | NCH_ENABLE_MOUSE) & ~NCH_SHOW_CURSOR)
-#define NCH_DEFAULT_CONTAINER_FLAGS   ((NCH_DEFAULT_FLAGS | NCH_SCROLLABLE | NCH_SCROLLABLE | NCH_ENABLE_MOUSE) & ~NCH_SHOW_CURSOR)
+#define NCH_DEFAULT_CONTAINER_FLAGS   (((NCH_DEFAULT_FLAGS | NCH_SCROLLABLE | NCH_ENABLE_MOUSE)\
+                                      & ~(NCH_SHOW_CURSOR | NCH_HIGHTLIGHT_ACTIVE)))
 #define NCH_DEFAULT_INPUT_FLAGS       (NCH_DEFAULT_FLAGS  | NCH_ENABLE_MOUSE)
 #define NCH_DEFAULT_TEXTAREA_FLAGS    (NCH_DEFAULT_FLAGS  | NCH_ENABLE_MOUSE | NCH_SCROLLABLE | NCH_XSCROLLABLE)
 
+#define NCH_HL_PAIR 1
+#define NCH_HL_COL COLOR_PAIR(NCH_HL_PAIR)
 
 #define CTRL_C 0x3
 #define CTRL_D 0x4
@@ -339,7 +343,6 @@ void input_wh_updater(windowhandle *wh);
 void textarea_wh_updater(windowhandle *wh);
 
 
-//TODO
 /*
  * Deletes the @wh->win
  * If any of the wh->data.<type> contains malloc'd data
@@ -357,7 +360,9 @@ void delete_textarea_wh(windowhandle *wh);
 
 
 /* Misc/util functions */
+ #define NCH_HL_PAIR 1
 
+static inline void nch_set_hl_color(short fg, short bg) { init_pair(NCH_HL_PAIR, fg, bg); }
 void for_each(void *items, size_t size, size_t n, void (*operation)(void *item));
 
 #endif

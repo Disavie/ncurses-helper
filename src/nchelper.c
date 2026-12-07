@@ -106,11 +106,15 @@ void
 wh_apply_decorations(const windowhandle *wh){
   curs_set(0);
   int mx = getmaxx(wh->win);
+  const int hl  = (wh->flags & NCH_HIGHTLIGHT_ACTIVE) && wh->is_focused;
   const int dim = (wh->flags & NCH_DIM_INACTIVE) && !wh->is_focused;
   wbkgdset(wh->win, ' ' | (dim ? A_DIM : A_NORMAL));
 
-  if(wh->border_type == BORDER_ON)
+  if(wh->border_type == BORDER_ON){
+    if(hl) wattron(wh->win, NCH_HL_COL); 
     box(wh->win, 0, 0);
+    wattroff(wh->win, NCH_HL_COL); 
+  }
   if(wh->flags & NCH_SHOW_TITLE)
     mvwprintw(wh->win, 0, (mx - strlen(wh->title))/2, "%s", wh->title);
 }
@@ -278,11 +282,12 @@ checkbutton_wh_updater(windowhandle *wh){
 
 
   const int width  = mx - (border_offset*2);
-  const int butt_hole_idx = strchr(button, ' ') - button; // <Haha worlds funniest name
+  const int butt_hole_idx = strchr(button, ' ') - button; // <Haha  funniest name
   const char fill = d->is_checked == 0 ? d->empty_char : d->filled_char;
   const char *display_text = d->display_text != NULL ? d->display_text : "";
   const int text_width = width > strlen(button) ? width - strlen(button) : 0;
-  //Note to self I should probably get into the habit of marking things that can be const as const
+  //Note to self I should probably get into the habit of marking things that
+  //can be const as const
 
   mvwprintw(wh->win, border_offset, border_offset, button);
   mvwprintw(wh->win, border_offset, strlen(button) + border_offset, "%.*s", text_width, display_text);

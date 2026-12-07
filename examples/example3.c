@@ -43,10 +43,7 @@ main (int argc, char * argv[]){
   use_default_colors();
   mousemask(ALL_MOUSE_EVENTS & ~REPORT_MOUSE_POSITION,NULL);
 
-  init_pair(1, COLOR_RED, -1);
-  init_pair(2, COLOR_GREEN, -1);
-  init_pair(3, COLOR_BLUE, -1);
-  init_pair(4, COLOR_YELLOW, -1);
+  nch_set_hl_color(COLOR_GREEN, -1);
   static int c;
   refresh();
 
