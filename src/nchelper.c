@@ -793,7 +793,12 @@ scroll_wh(windowhandle *wh, int dy){
       rin = &wh->data.selection.rin;
       count = (int)wh->data.selection.entries_count;
       break;
+    case WH_TEXTAREA: 
+      rin = &wh->data.buffer.rin;
+      count = wh->data.textarea.contents->size;
+      break;
     default:
+      assert(false && "Attempted to scroll on a non-scrollable item");
       return;
   }
 
