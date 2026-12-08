@@ -304,31 +304,6 @@ input_wh_updater(windowhandle *wh){
 }
 
 
-/*
- *
- * MEM_SHIFT THINGS HERE ARE SUPER WRONG AND I NEED TO FIX THEM TOMORROW
- * IM JUST TIRED AF RIGHT NOW
- *
- *
- */
-
-/*
-void
-mem_shift_neg_at(void *ps, size_t size, ssize_t count){
-  assert(count <= 0 && "positive to neg_shift_at");
-  char *p = ps;
-  size_t n = (size_t)(-1 * count);
-  memmove(p - (n * size), p, n * size);
-
-}
-
-void
-mem_shift_pos_at(void * ps, size_t size, size_t count){
-  assert(count != SIZE_MAX && "You probably passed a negative to mem_shift_pos_at");
-  char *p = ps;
-  memmove(p + (count * size), p, count * size);
-}
-*/
 
 int
 delete_to_textarea_wh(windowhandle *wh){

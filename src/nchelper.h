@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include "nch_dll.h"
 
 #define mouse_event MEVENT //I don't like MEVENT bro
 #define WHEEL_UP    BUTTON4_PRESSED
@@ -91,7 +92,7 @@ typedef struct{
 }input_wh_data;
 
 typedef struct{
-  char **contents;
+  nch_dll *contents;
   int32_t rin ;
   int32_t cin;
   int32_t rmax;
