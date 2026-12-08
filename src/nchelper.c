@@ -303,20 +303,39 @@ input_wh_updater(windowhandle *wh){
   queue_wh_if_visible(wh);
 }
 
+
+/*
+ *
+ * MEM_SHIFT THINGS HERE ARE SUPER WRONG AND I NEED TO FIX THEM TOMORROW
+ * IM JUST TIRED AF RIGHT NOW
+ *
+ *
+ */
+
+/*
+void
+mem_shift_neg_at(void *ps, size_t size, ssize_t count){
+  assert(count <= 0 && "positive to neg_shift_at");
+  char *p = ps;
+  size_t n = (size_t)(-1 * count);
+  memmove(p - (n * size), p, n * size);
+
+}
+
+void
+mem_shift_pos_at(void * ps, size_t size, size_t count){
+  assert(count != SIZE_MAX && "You probably passed a negative to mem_shift_pos_at");
+  char *p = ps;
+  memmove(p + (count * size), p, count * size);
+}
+*/
+
 int
 delete_to_textarea_wh(windowhandle *wh){
   assert(is_wh_type(wh, WH_TEXTAREA));
   textarea_wh_data *d = (textarea_wh_data *)&wh->data;
   //assert(ch != KEY_ENTER); //ill deal with you later
-  /*
-   * 1. find row                        [x]
-   * 2. find inline position
-   * 3. del
-   *
-   * *handle deleting at start of line
-   *
-   */
-  
+  //
   char **contents = d->contents;
   int r = wh->curs.y + d->rin - get_border_offset(wh);
   assert(r < d->rmax);
@@ -325,7 +344,16 @@ delete_to_textarea_wh(windowhandle *wh){
   if(length == 0) return 0;
 
   int col = wh->curs.x + wh->data.input.cin - get_border_offset(wh);
-  if (col <= 0) return 0;
+  if (col <= 0) {
+    if(r != 0){
+      char *to_be_murdered = contents[r];
+      mem_shift_neg_at(contents[r], sizeof(char *), -1);
+      free(to_be_murdered);
+      d->rmax--;
+      return  ROW_DEC;
+    }
+    return NOOP;
+  }
 
   size_t pos = MIN(col, length); //inline position
   str_del_inline(contents[r], length, pos);
@@ -337,11 +365,16 @@ int
 write_to_textarea_wh(windowhandle *wh, int ch){
   assert(is_wh_type(wh, WH_TEXTAREA));
   textarea_wh_data *d = (textarea_wh_data *)&wh->data;
-  //if(ch == KEY_ENTER) // deal with you later
 
   char **contents = d->contents;
   int r = wh->curs.y + d->rin - get_border_offset(wh);
   assert(r < d->rmax);
+  if(ch == KEY_ENTER){
+    mem_shift_pos_at(contents[r], sizeof(char *), 1);
+    d->rmax++;
+    return ROW_INC;
+  }
+
   size_t length = strlen(contents[r]);
 
   char buf[INPUT_MAX] = {0};

@@ -335,6 +335,7 @@ int delete_to_input_wh(windowhandle *wh);
 enum cursor_move_dir{
   ROW_DEC = -2,
   COL_INC = -1,
+  NOOP    =  0,
   COL_DEC =  1,
   ROW_INC =  2
 };
@@ -406,5 +407,7 @@ void for_each(void *items, size_t size, size_t n, void (*operation)(void *item))
  */
 char * str_insert(char *dest, const size_t dlen, const size_t pos, const char *src);
 void str_del_inline(char *s, const size_t len, const size_t pos);
+void mem_shift_neg_at(void *ps, size_t size, ssize_t count);
+void mem_shift_pos_at(void * ps, size_t size, size_t count);
 
 #endif
