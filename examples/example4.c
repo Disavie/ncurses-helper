@@ -200,6 +200,9 @@ main (int argc, char * argv[]){
 exit_loop:
   for(int i = 0; i < len; i++)
     delete_wh(&handles[i]);
+  for(int i = 0; i < iniaasdnasdj; i++){
+    free(entries[i]);
+  }
   endwin();
 
   return EXIT_SUCCESS;
