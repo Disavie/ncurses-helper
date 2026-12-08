@@ -96,12 +96,20 @@ main (int argc, char * argv[]){
   input2.flags |= NCH_XSCROLLABLE;
 
   get_bottom_left_corner(&input2, &starty, &startx);
+  windowhandle textarea;
+  init_wh(&textarea, WH_TEXTAREA);
+  textarea.win = create_window(starty, startx, 5, mx2/2);
+  textarea.title = "TextArea";
+
+  get_bottom_left_corner(&textarea, &starty, &startx);
   windowhandle exit_button;
   init_wh(&exit_button, WH_SUBMITBUTTON);
   const char  *const exittxt = "[exit]";
   exit_button.data.submitbutton.display_text = exittxt;
   exit_button.win = create_window(starty, startx + mx2/4 - strlen(exittxt), 3, 2+strlen(exittxt));
   exit_button.data.submitbutton.action = die;
+
+
 
   windowhandle container_of_buttons;
   init_wh(&container_of_buttons, WH_CONTAINER);
@@ -182,8 +190,8 @@ main (int argc, char * argv[]){
 
 
   wh.data.container = (container_wh_data){
-  .children = (windowhandle []){selectionbox, input, input2, exit_button, container_of_buttons, scrollable_buffer},
-  .children_count = 6,
+  .children = (windowhandle []){selectionbox, input, input2, textarea, exit_button, container_of_buttons, scrollable_buffer},
+  .children_count = 7,
   };
   wh.updater(&wh);
 

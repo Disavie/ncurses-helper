@@ -107,7 +107,6 @@ init_textarea_wh(windowhandle *wh){
   wh->data.textarea.contents = (char **)calloc(1, sizeof(char **));
   char *r = (char *)calloc(1, sizeof(char *));
   wh->data.textarea.contents[0] = r;
-  assert(*r == 0);
   wh->data.textarea.rmax = 1; //Give at least 1 row to type on
 }
 
@@ -333,15 +332,25 @@ textarea_wh_updater(windowhandle *wh){
   int width  = mx - (border_offset*2);
   int height = my - (border_offset*2);
 
-
-  const char *line;
-  line = d->contents[wh->curs.y + d->cin - border_offset];
-  int len = strlen(line);
-
   /* below can probably get pulled into its own function since 
    * ive written it 3 times atp
    * get textarea working then do that
    */
+
+  //Find line
+  int yidx = wh->curs.y - border_offset + d->rin;
+  yidx = MAX(0, MIN(yidx, d->rmax- 1));
+  int max_rin = MAX(0, d->rmax - height);
+  int rin = MIN((int)d->rin, max_rin);
+  rin = MIN(rin, yidx);
+  d->rin = rin;
+  wh->curs.y = border_offset + yidx - rin;
+
+  const char *line = "";
+  line = d->contents[wh->curs.y + d->rin - border_offset];
+  int len = strlen(line);
+
+  //Find inline location
   int idx = wh->curs.x - border_offset + d->cin;
   idx = MAX(0, MIN(idx, len));
   int max_cin = MAX(0, len - width + 1);
@@ -350,13 +359,6 @@ textarea_wh_updater(windowhandle *wh){
   d->cin = cin;
   wh->curs.x = border_offset + idx - cin;
 
-  int yidx = wh->curs.y - border_offset + d->rin;
-  yidx = MAX(0, MIN(yidx, d->rmax));
-  int max_rin = MAX(0, d->rmax - height + 1);
-  int rin = MIN((int)d->rin, max_rin);
-  rin = MIN(rin, yidx);
-  d->rin = rin;
-  wh->curs.y = border_offset + yidx - rin;
 
   binding_info_t binfo = {
     .flags = wh->flags,
@@ -461,7 +463,6 @@ container_wh_updater(windowhandle *wh){
 
   //Pass cursor info to child to let them handle it
   active->curs = wh->curs;
-
   update_wh_group(d->children, d->children_count);
 
   //Where does the child want its cursor
