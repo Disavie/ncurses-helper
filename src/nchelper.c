@@ -632,9 +632,13 @@ selection_wh_updater(windowhandle *wh){
   for(int row = 0; row < height && d->rin + row < d->entries_count; row++){
     int i = d->rin + row;
     const wchar_t *line = d->entries[i];
-    int start = MIN((int)d->cin, (int)wcslen(line));
-    if(d->selection == i) wattron(wh->win, A_REVERSE);
-    mvwaddwstr(wh->win, row + border_offset, border_offset, line + start);
+    int n = (int)wcscspn(line, L"\n") - (int)d->cin;
+    if(n > width) n = width;
+    if(d->selection == i){
+      wattron(wh->win, A_REVERSE);
+      mvwchgat(wh->win, row + border_offset, border_offset, width, A_REVERSE, 0, NULL);
+    }
+    mvwaddnwstr(wh->win, row + border_offset, border_offset, line + d->cin, n);
     wattroff(wh->win, A_REVERSE);
   }
 
@@ -672,8 +676,10 @@ buffer_wh_updater(windowhandle *wh){
   //Print each row in the buffer
   for(int row = 0; row < height && d->rin + row < d->rmax; row++){
     wchar_t *line = d->contents[d->rin + row];
-    if(wcslen(line) <= d->cin) continue;
-    mvwaddnwstr(wh->win, row + border_offset, border_offset, line + d->cin, width);
+    int n = (int)wcscspn(line, L"\n") - (int)d->cin;
+    if(n <= 0) continue;
+    if(n > width) n = width;
+    mvwaddnwstr(wh->win, row + border_offset, border_offset, line + d->cin, n);
 
   }
 

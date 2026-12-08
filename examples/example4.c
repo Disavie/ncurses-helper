@@ -73,7 +73,7 @@ main (int argc, char * argv[]){
   wh.is_focused = 1;
 
   wchar_t buf[4096] = {0};
-  FILE *fd = fopen("./examples/tree.txt", "r");
+  FILE *fd = fopen("./examples/example4.c", "r");
   if(fd == NULL){
     perror("fopen");
     die(NULL);
