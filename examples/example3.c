@@ -221,6 +221,9 @@ main (int argc, char * argv[]){
                   if(is_wh_type(awh, WH_INPUT)){
                     int c = delete_to_input_wh(awh);
                     handles[active].curs.x -= c;
+                  }else if(is_wh_type(awh, WH_TEXTAREA)){
+                    int c = delete_to_textarea_wh(awh);
+                    handles[active].curs.x += c;
                   }
                   break;
                 }

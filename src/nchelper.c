@@ -202,9 +202,21 @@ delete_to_input_wh(windowhandle *wh){
 
   int col = wh->curs.x + wh->data.input.cin - get_border_offset(wh);
   if (col <= 0) return 0;
+
   size_t pos = MIN(col, length); //inline position
-  memmove(input + pos - 1, input + pos, length - pos + 1);
+  str_del_inline(input, length, pos);
+
   return 1;
+}
+
+int
+delete_to_textarea_wh(windowhandle *wh){
+
+  return 0;
+}
+void
+str_del_inline(char *s, const size_t len, const size_t pos){
+  memmove(s + pos - 1, s + pos, len - pos + 1);
 }
 
 char *

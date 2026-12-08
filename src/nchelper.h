@@ -333,6 +333,7 @@ int delete_to_input_wh(windowhandle *wh);
 
 
 int write_to_textarea_wh(windowhandle *wh, int ch);
+int delete_to_textarea_wh(windowhandle *wh);
 /*
  *Initializes @wh with default values
  * sets the type to @type and inferences the updater based on the type
@@ -393,5 +394,6 @@ void for_each(void *items, size_t size, size_t n, void (*operation)(void *item))
  * What a dumb sentence i just wrote
  */
 char * str_insert(char *dest, const size_t dlen, const size_t pos, const char *src);
+void str_del_inline(char *s, const size_t len, const size_t pos);
 
 #endif
