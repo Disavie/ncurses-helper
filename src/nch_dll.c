@@ -16,7 +16,7 @@ nch_node_new(void *data){
   return node;
 }
 
-static nch_node_t *
+nch_node_t *
 nch_node_at(const nch_dll *list, size_t pos){
   assert(pos < list->size);
   nch_node_t *current = list->h;

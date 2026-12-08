@@ -1,5 +1,6 @@
 #include <assert.h>
 #include <ncurses.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -98,7 +99,7 @@ main (int argc, char * argv[]){
   get_bottom_left_corner(&input2, &starty, &startx);
   windowhandle textarea;
   init_wh(&textarea, WH_TEXTAREA);
-  textarea.win = create_window(starty, startx, 5, mx2/2);
+  textarea.win = create_window(starty, startx, 10, mx2/2);
   textarea.title = "TextArea";
 
   get_bottom_left_corner(&textarea, &starty, &startx);
@@ -222,8 +223,13 @@ main (int argc, char * argv[]){
                     int c = delete_to_input_wh(awh);
                     handles[active].curs.x -= c;
                   }else if(is_wh_type(awh, WH_TEXTAREA)){
-                    int c = delete_to_textarea_wh(awh);
-                    handles[active].curs.x += c;
+                    int rc = delete_to_textarea_wh(awh);
+                    if(rc == ROW_DEC){
+                      handles[active].curs.y --;
+                      handles[active].curs.x = INT16_MAX;
+                    }else{
+                      handles[active].curs.x -= rc;
+                    }
                   }
                   break;
                 }
@@ -256,7 +262,11 @@ main (int argc, char * argv[]){
                     handles[active].curs.x += rc;
                   }else if(is_wh_type(awh, WH_TEXTAREA)){
                     int rc = write_to_textarea_wh(awh, c);
-                    handles[active].curs.x += rc;
+                    if(rc == ROW_INC){
+                      handles[active].curs.y++;
+                    }else{
+                      handles[active].curs.x += rc;
+                    }
                   }
                 }
     }

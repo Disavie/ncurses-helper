@@ -4,7 +4,7 @@ CFLAGS = -std=c99 -Wall -Wno-deprecated-declarations -g -Isrc -fsanitize=address
 #LDLIBS = -lncurses
 LDLIBS = -lasan -lncurses
 TEST_LDLIBS = -lcriterion
-SRC      = src/nchelper.c src/nchelper.h
+SRC      = src/nchelper.c src/nchelper.h 
 BIND     = bin/
 TESTD    = tests/
 EXAMPLED = examples/
@@ -37,8 +37,11 @@ $(BIND)%.o: $(EXAMPLED)%.c
 
 lib: $(LIB)
 
-$(LIB): $(BIND)nchelper.o
-	ar rcs $@ $<
+$(LIB): $(BIND)nchelper.o $(BIND)nch_dll.o
+	ar rcs $@ $^
+
+$(BIND)nch_dll.o: src/nch_dll.c src/nch_dll.h
+	$(CC)  $(CFLAGS) -c $< -o $@
 
 $(BIND)nchelper.o: $(SRC)
 	$(CC)  $(CFLAGS) -c $< -o $@

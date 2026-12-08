@@ -9,6 +9,7 @@
 #include <string.h>
 #include <sys/param.h>
 #include "nchelper.h"
+#include "nch_dll.h"
 
 static inline void queue_wh_if_visible(windowhandle *wh);
 static void expand_tab(char *dest, size_t n);
@@ -104,9 +105,11 @@ void
 init_textarea_wh(windowhandle *wh){
   wh->updater = textarea_wh_updater;
   wh->flags = NCH_DEFAULT_TEXTAREA_FLAGS;
-  wh->data.textarea.contents = (char **)calloc(1, sizeof(char **));
-  char *r = (char *)calloc(1, sizeof(char *));
-  wh->data.textarea.contents[0] = r;
+  nch_dll *list = calloc(1, sizeof(nch_dll));
+  char *row = calloc(1, 1);
+  nch_dll_add(list, row);
+
+  wh->data.textarea.contents = list;
   wh->data.textarea.rmax = 1; //Give at least 1 row to type on
 }
 
@@ -303,137 +306,6 @@ input_wh_updater(windowhandle *wh){
   queue_wh_if_visible(wh);
 }
 
-
-
-int
-delete_to_textarea_wh(windowhandle *wh){
-  assert(is_wh_type(wh, WH_TEXTAREA));
-  textarea_wh_data *d = (textarea_wh_data *)&wh->data;
-  //assert(ch != KEY_ENTER); //ill deal with you later
-  //
-  char **contents = d->contents;
-  int r = wh->curs.y + d->rin - get_border_offset(wh);
-  assert(r < d->rmax);
-  size_t length = strlen(contents[r]);
-  
-  if(length == 0) return 0;
-
-  int col = wh->curs.x + wh->data.input.cin - get_border_offset(wh);
-  if (col <= 0) {
-    if(r != 0){
-      char *to_be_murdered = contents[r];
-      mem_shift_neg_at(contents[r], sizeof(char *), -1);
-      free(to_be_murdered);
-      d->rmax--;
-      return  ROW_DEC;
-    }
-    return NOOP;
-  }
-
-  size_t pos = MIN(col, length); //inline position
-  str_del_inline(contents[r], length, pos);
-
-  return 1;
-}
-
-int
-write_to_textarea_wh(windowhandle *wh, int ch){
-  assert(is_wh_type(wh, WH_TEXTAREA));
-  textarea_wh_data *d = (textarea_wh_data *)&wh->data;
-
-  char **contents = d->contents;
-  int r = wh->curs.y + d->rin - get_border_offset(wh);
-  assert(r < d->rmax);
-  if(ch == KEY_ENTER){
-    mem_shift_pos_at(contents[r], sizeof(char *), 1);
-    d->rmax++;
-    return ROW_INC;
-  }
-
-  size_t length = strlen(contents[r]);
-
-  char buf[INPUT_MAX] = {0};
-  sanitize(ch, buf, INPUT_MAX);
-
-  size_t add = strlen(buf);
-  int col = wh->curs.x + d->cin - get_border_offset(wh);
-  size_t pos = MIN(MAX(col, 0), length);
-  d->contents[r] = str_insert(contents[r], length, pos, buf);
-  return add;
-}
-
-
-void
-textarea_wh_updater(windowhandle *wh){
-  assert(is_wh_type(wh, WH_TEXTAREA) == 1);
-  generic_wh_updater(wh);
-
-  textarea_wh_data *d = (textarea_wh_data *)&wh->data;
-
-  int my, mx;
-  getmaxyx(wh->win,my, mx);
-  int border_offset = get_border_offset(wh);
-
-  int width  = mx - (border_offset*2);
-  int height = my - (border_offset*2);
-
-  /* below can probably get pulled into its own function since 
-   * ive written it 3 times atp
-   * get textarea working then do that
-   */
-
-  //Find line
-  int yidx = wh->curs.y - border_offset + d->rin;
-  yidx = MAX(0, MIN(yidx, d->rmax- 1));
-  int max_rin = MAX(0, d->rmax - height);
-  int rin = MIN((int)d->rin, max_rin);
-  rin = MIN(rin, yidx);
-  d->rin = rin;
-  wh->curs.y = border_offset + yidx - rin;
-
-  const char *line = "";
-  line = d->contents[wh->curs.y + d->rin - border_offset];
-  int len = strlen(line);
-
-  //Find inline location
-  int idx = wh->curs.x - border_offset + d->cin;
-  idx = MAX(0, MIN(idx, len));
-  int max_cin = MAX(0, len - width + 1);
-  int cin = MIN((int)d->cin, max_cin);
-  cin = MIN(cin, idx);
-  d->cin = cin;
-  wh->curs.x = border_offset + idx - cin;
-
-
-  binding_info_t binfo = {
-    .flags = wh->flags,
-    .border_offset = border_offset,
-    .my = my,
-    .mx = mx,
-    .rmax = d->rmax,
-    .cmax = d->cmax,
-    .rin = &d->rin,
-    .cin = &d->cin,
-    .curs = &wh->curs
-  };
-  bind_wh_cursor(&binfo);
-
-  //Print each row in the buffer
-  for(int row = 0; row < height && d->rin + row < d->rmax; row++){
-    if(strlen(d->contents[d->rin + row]) < d->cin)
-      continue;
-    for(int col = 0; col < width; col++){
-      int c = d->contents[d->rin + row][d->cin + col];
-      if( c == '\0' || c == '\n')
-        break;
-      mvwaddch(wh->win, row + border_offset, col + border_offset, c);
-    }
-  }
-
-  wmove(wh->win, wh->curs.y, wh->curs.x);
-  queue_wh_if_visible(wh);
-}
-
 void
 submitbutton_wh_updater(windowhandle *wh){
   assert(is_wh_type(wh, WH_SUBMITBUTTON) == 1);
@@ -454,6 +326,149 @@ submitbutton_wh_updater(windowhandle *wh){
   //can be const as const
   
   mvwprintw(wh->win, border_offset, border_offset, "%.*s", width, display_text);
+
+  wmove(wh->win, wh->curs.y, wh->curs.x);
+  queue_wh_if_visible(wh);
+}
+
+int
+delete_to_textarea_wh(windowhandle *wh){
+  assert(is_wh_type(wh, WH_TEXTAREA));
+  textarea_wh_data *d = (textarea_wh_data *)&wh->data;
+
+  nch_dll *contents = d->contents;
+  if(contents->size == 0) return NOOP;
+
+  int r = wh->curs.y + d->rin - get_border_offset(wh);
+  assert(r >= 0 && (size_t)r < contents->size);
+  nch_node_t *node = nch_node_at(contents, r);
+  size_t length = strlen(node->data);
+
+  int col = wh->curs.x + d->cin - get_border_offset(wh);
+  if(col <= 0){
+    if(r == 0) return NOOP;
+    /* join this row onto the one above, then remove it */
+    nch_node_t *prev = node->p;
+    size_t plen = strlen(prev->data);
+    prev->data = str_insert(prev->data, plen, plen, node->data);
+    free(nch_dll_remove_at(contents, r)); /* returns the string */
+    d->rmax = contents->size;
+    return ROW_DEC;
+  }
+  if(length == 0) return NOOP;
+
+  size_t pos = MIN((size_t)col, length);
+  str_del_inline(node->data, length, pos);
+  return COL_DEC;
+}
+
+int
+write_to_textarea_wh(windowhandle *wh, int ch){
+  assert(is_wh_type(wh, WH_TEXTAREA));
+  textarea_wh_data *d = (textarea_wh_data *)&wh->data;
+  nch_dll *contents = d->contents;
+
+  if(contents->size == 0){
+    char *empty = calloc(1, 1);
+    if(empty == NULL){
+      endwin();
+      perror("calloc");
+      exit(EXIT_FAILURE);
+    }
+    nch_dll_add(contents, empty);
+    d->rmax = contents->size;
+  }
+
+  int r = wh->curs.y + d->rin - get_border_offset(wh);
+  assert(r >= 0 && (size_t)r < contents->size);
+  nch_node_t *node = nch_node_at(contents, r);
+  size_t length = strlen(node->data);
+  int col = wh->curs.x + d->cin - get_border_offset(wh);
+  size_t pos = MIN((size_t)MAX(col, 0), length);
+
+  if(ch == KEY_ENTER || ch == '\n'){
+    char *text = node->data;
+    char *tail = malloc(length - pos + 1);
+    if(tail == NULL){
+      endwin();
+      perror("malloc");
+      exit(EXIT_FAILURE);
+    }
+    memcpy(tail, text + pos, length - pos + 1);
+    text[pos] = '\0';
+    nch_dll_insert(contents, tail, r + 1);
+    d->rmax = contents->size;
+    return ROW_INC;
+  }
+
+  char buf[INPUT_MAX] = {0};
+  sanitize(ch, buf, INPUT_MAX);
+  node->data = str_insert(node->data, length, pos, buf);
+  return strlen(buf);
+}
+
+void
+textarea_wh_updater(windowhandle *wh){
+  assert(is_wh_type(wh, WH_TEXTAREA) == 1);
+  generic_wh_updater(wh);
+
+  textarea_wh_data *d = (textarea_wh_data *)&wh->data;
+
+  int my, mx;
+  getmaxyx(wh->win, my, mx);
+  int border_offset = get_border_offset(wh);
+  int width  = mx - (border_offset*2);
+  int height = my - (border_offset*2);
+  int rows = (int)d->contents->size;
+  d->rmax = rows;
+
+  //Find line
+  int yidx = wh->curs.y - border_offset + d->rin;
+  yidx = MAX(0, MIN(yidx, rows - 1));
+  int max_rin = MAX(0, rows - height);
+  int rin = MIN((int)d->rin, max_rin);
+  rin = MIN(rin, yidx);
+  d->rin = rin;
+  wh->curs.y = border_offset + yidx - rin;
+
+  const char *line = "";
+  if(rows > 0)
+    line = nch_node_at(d->contents, yidx)->data;
+  int len = strlen(line);
+
+  //Find inline location
+  int idx = wh->curs.x - border_offset + d->cin;
+  idx = MAX(0, MIN(idx, len));
+  int max_cin = MAX(0, len - width + 1);
+  int cin = MIN((int)d->cin, max_cin);
+  cin = MIN(cin, idx);
+  d->cin = cin;
+  wh->curs.x = border_offset + idx - cin;
+
+  binding_info_t binfo = {
+    .flags = wh->flags,
+    .border_offset = border_offset,
+    .my = my,
+    .mx = mx,
+    .rmax = rows,
+    .cmax = len + 1,
+    .rin = &d->rin,
+    .cin = &d->cin,
+    .curs = &wh->curs
+  };
+  bind_wh_cursor(&binfo);
+
+  //Print each visible row
+  nch_node_t *node = d->rin < rows ? nch_node_at(d->contents, d->rin) : NULL;
+  for(int row = 0; row < height && node != NULL; row++, node = node->n){
+    const char *text = node->data;
+    if(strlen(text) < (size_t)d->cin)
+      continue;
+    text += d->cin;
+    for(int col = 0; col < width && text[col] != '\0' && text[col] != '\n'; col++)
+      mvwaddch(wh->win, row + border_offset, col + border_offset,
+               (unsigned char)text[col]);
+  }
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
   queue_wh_if_visible(wh);
@@ -569,7 +584,9 @@ bind_wh_cursor(binding_info_t *info){
     info->curs->x = right;
   }
   return curs_cpy.y != info->curs->y || curs_cpy.x != info->curs->x
-      || rin_cpy != *info->rin || cin_cpy != *info->cin;}
+      || rin_cpy != *info->rin || cin_cpy != *info->cin;
+}
+
 
 
 void selection_wh_updater(windowhandle *wh){
@@ -777,7 +794,6 @@ scroll_wh(windowhandle *wh, int dy){
       count = (int)wh->data.selection.entries_count;
       break;
     default:
-      assert(false && "Attempted to scroll on a non-scrollable item");
       return;
   }
 
@@ -828,6 +844,7 @@ delete_wh(windowhandle *wh){
   delwin(wh->win);
   memset(wh, 0 , sizeof(*wh));
 }
+
 void
 delete_buffer_wh(windowhandle *wh){
   ;
@@ -853,8 +870,5 @@ void delete_input_wh(windowhandle *wh){
   free(wh->data.input.input);
 }
 void delete_textarea_wh(windowhandle *wh){
-  for(size_t i = 0; i < wh->data.textarea.rmax; i++){
-    free(wh->data.textarea.contents[i]);
-  }
-  free(wh->data.textarea.contents);
+  nch_free_dll(wh->data.textarea.contents, free);
 }

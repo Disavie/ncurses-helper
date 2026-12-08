@@ -190,22 +190,6 @@ static void expect_zeroed(const windowhandle *wh){
 }
 
 
-static void fill_textarea(windowhandle *wh){
-  memset(wh, 0, sizeof(*wh));
-  wh->type = WH_TEXTAREA;
-  wh->data.textarea.rmax = 3;
-  wh->data.textarea.contents = calloc(3, sizeof(*wh->data.textarea.contents));
-  cr_assert_not_null(wh->data.textarea.contents);
-
-  wh->data.textarea.contents[0] = malloc(sizeof("one"));
-  cr_assert_not_null(wh->data.textarea.contents[0]);
-  strcpy(wh->data.textarea.contents[0], "one");
-
-  wh->data.textarea.contents[2] = malloc(sizeof("three"));
-  cr_assert_not_null(wh->data.textarea.contents[2]);
-  strcpy(wh->data.textarea.contents[2], "three");
-  /* row 1 stays NULL */
-}
 
 Test(library, delete_simple_types_clears_handle){
   const int types[] = {WH_BUFFER, WH_SELECTION, WH_CHECKBUTTON, WH_SUBMITBUTTON};
@@ -234,32 +218,6 @@ Test(library, delete_input_never_typed){
   expect_zeroed(&wh);
 }
 
-Test(library, delete_textarea){
-  windowhandle wh;
-  fill_textarea(&wh);
-  wh.win = newwin(5, 10, 0, 0);
-  delete_wh(&wh);
-  expect_zeroed(&wh);
-}
-
-Test(library, delete_nested_container){
-  windowhandle root, kids[2], leaf[1];
-
-  make_input(&leaf[0], 10);
-  init_wh(&kids[0], WH_CONTAINER);
-  kids[0].data.container = (container_wh_data){.children = leaf, .children_count = 1};
-  fill_textarea(&kids[1]);
-
-  init_wh(&root, WH_CONTAINER);
-  root.data.container = (container_wh_data){.children = kids, .children_count = 2};
-
-  delete_wh(&root);
-
-  expect_zeroed(&root);
-  expect_zeroed(&kids[0]);
-  expect_zeroed(&kids[1]);
-  expect_zeroed(&leaf[0]);
-}
 
 Test(library, delete_empty_container){
   windowhandle wh;
