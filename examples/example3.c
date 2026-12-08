@@ -10,18 +10,18 @@
 #include "../src/nchelper.h"
 
 
-static char *words2[];
+static wchar_t *words2[];
 static const int words_count2;
-static char *sample_entries[];
+static wchar_t *sample_entries[];
 static const int sample_entries_count;
 
 
 size_t
-find_max_len(char **strs, size_t n){
+find_max_len(wchar_t **strs, size_t n){
   size_t i = 0;
   size_t max = 0;
   while(i < n){
-    size_t len = strlen(strs[i]);
+    size_t len = wcslen(strs[i]);
     max = len > max ?  len : max;
     i++;
   }
@@ -58,7 +58,7 @@ main (int argc, char * argv[]){
   windowhandle wh;
   init_wh(&wh, WH_CONTAINER);
   wh.win = create_window(sy, sx, LINES, COLS);
-  wh.title = "Container 1";
+  wh.title = L"Container 1";
   wh.border_type = BORDER_ON;
   wh.flags |= (NCH_ENABLE_MOUSE | NCH_SHOW_TITLE | NCH_REVERSE_SCROLL);
   wh.is_focused = 1;
@@ -70,7 +70,7 @@ main (int argc, char * argv[]){
   windowhandle selectionbox;
   init_wh(&selectionbox, WH_SELECTION);
   selectionbox.win = create_window(sy2,  sx2, my2/2, mx2/2);
-  selectionbox.title = "Scrollable,Wrap,Mouse";
+  selectionbox.title = L"Scrollable,Wrap,Mouse";
   selectionbox.flags |= (NCH_SCROLLABLE | NCH_SHOW_TITLE | NCH_SELECTION_WRAP | NCH_ENABLE_MOUSE);
   selectionbox.data.selection = (selection_wh_data){
     .entries = sample_entries,
@@ -85,7 +85,7 @@ main (int argc, char * argv[]){
   init_wh(&input, WH_INPUT);
   input.win = create_window(starty, startx, 3, mx2/2);
   input.data.input.default_text = "type something";
-  input.title = "This is an input box";
+  input.title = L"This is an input box";
 
 
   get_bottom_left_corner(&input, &starty, &startx);
@@ -93,14 +93,14 @@ main (int argc, char * argv[]){
   init_wh(&input2, WH_INPUT);
   input2.win = create_window(starty, startx, 3, mx2/2);
   input2.data.input.default_text = "type something again";
-  input2.title = "Input Box but xScroll";
+  input2.title = L"Input Box but xScroll";
   input2.flags |= NCH_XSCROLLABLE;
 
   get_bottom_left_corner(&input2, &starty, &startx);
   windowhandle textarea;
   init_wh(&textarea, WH_TEXTAREA);
   textarea.win = create_window(starty, startx, 10, mx2/2);
-  textarea.title = "TextArea";
+  textarea.title = L"TextArea";
 
   get_bottom_left_corner(&textarea, &starty, &startx);
   windowhandle exit_button;
@@ -116,7 +116,7 @@ main (int argc, char * argv[]){
   init_wh(&container_of_buttons, WH_CONTAINER);
   get_bottom_left_corner(&selectionbox, &starty, &startx);
   container_of_buttons.win = create_window(starty,  startx, my2/2, mx2/2);
-  container_of_buttons.title = "Container Of The Buttons!";
+  container_of_buttons.title = L"Container Of The Buttons!";
   assert(is_wh_flag_set(&container_of_buttons, NCH_ENABLE_MOUSE) == 1);
 
 
@@ -130,7 +130,7 @@ main (int argc, char * argv[]){
   init_wh(&b1, WH_CHECKBUTTON);
   b1.win = create_window(starty,  startx, 3, width);
   b1.border_type = BORDER_ON;
-  b1.title = "This is the first button";
+  b1.title = L"This is the first button";
   b1.data.checkbutton.display_text = b1_text;
   b1.flags |= (NCH_SHOW_TITLE);
 
@@ -140,7 +140,7 @@ main (int argc, char * argv[]){
   init_wh(&b2, WH_CHECKBUTTON);
   b2.win = create_window(starty,  startx, 3, width);
   b2.border_type = BORDER_ON;
-  b2.title = "This is another button";
+  b2.title = L"This is another button";
   b2.data.checkbutton.display_text = b2_text;
   b2.flags |= (NCH_SHOW_TITLE);
 
@@ -179,9 +179,9 @@ main (int argc, char * argv[]){
   init_wh(&scrollable_buffer, WH_BUFFER);
   scrollable_buffer.win = create_window(starty, startx, my2/2, mx2/2);
   scrollable_buffer.flags |= (NCH_SHOW_TITLE | NCH_DIM_INACTIVE | NCH_REVERSE_SCROLL | NCH_ENABLE_MOUSE);
-  scrollable_buffer.title = "Mouse,Scrollable,NoXScroll";
+  scrollable_buffer.title = L"Mouse,Scrollable,NoXScroll";
   scrollable_buffer.data.buffer = (buffer_wh_data){
-        .contents = (char **)words2,
+        .contents = (wchar_t **)words2,
         .rin = 0,
         .cin = 0,
         .rmax = words_count2,
@@ -279,94 +279,94 @@ exit_loop:
   return EXIT_SUCCESS;
 }
 
-static char *words2[] = {
-    "notes on the game of go\n",
-    "this article is about the board game. it is not about the programming language or the verb.\n",
-    "a wooden board with black and white stones resting on the intersections.\n",
-    "a traditional go set\n",
-    "left to right: bowl of black stones, board, bowl of white stones\n",
-    "origin: china, more than 2500 years ago\n",
-    "genres \n",
-    "\n",
-    "board game\n",
-    "abstract strategy game\n",
-    "mind sport\n",
-    "\n",
-    "players 2\n",
-    "chance none\n",
-    "skills strategy, tactics, reading\n",
-    "\n",
-    "go is a board game for two players in which each side tries to surround more territory than the other. one player uses black stones and the other uses white stones, and they take turns placing a single stone on an empty intersection of the grid. the standard board has 19 horizontal and 19 vertical lines, giving 361 points, although smaller boards of 9x9 and 13x13 are popular with beginners and with players who want a shorter game.\n",
-    "\n",
-    "the game is very old. it began in china and later spread to korea and japan, where schools devoted to its study developed their own traditions of play and teaching. today it is played all over the world, both in clubs and online, and professional tournaments draw large audiences in east asia.\n",
-    "\n",
-    "although the rules can be explained in a few minutes, the number of possible positions is enormous. for many years this made go a very hard problem for computers. in 2016 the program alphago defeated lee sedol, one of the strongest players of his generation, in a five game match by a score of four to one.\n",
-    "rules\n",
-    "main idea: surround territory\n",
-    "\n",
-    "several rule sets are in use, including japanese, chinese, and american rules. they differ mainly in how the score is counted at the end of the game, and in most games they produce the same winner.\n",
-    "setup\n",
-    "setup at the start of a go game\n",
-    "\n",
-    "the board starts empty. black moves first, and white receives extra points, called komi, to make up for moving second. when one player is much stronger than the other, the weaker player takes black and may place several handicap stones on marked points before white makes a move.\n",
-    "\n",
-    "a b c d e f g h j \n",
-    "9 . . . . . . . . . 9\n",
-    "8 . . . . . . . . . 8\n",
-    "7 . . + . . . + . . 7\n",
-    "6 . . . . . . . . . 6\n",
-    "5 . . . . + . . . . 5\n",
-    "4 . . . . . . . . . 4\n",
-    "3 . . + . . . + . . 3\n",
-    "2 . . . . . . . . . 2\n",
-    "1 . . . . . . . . . 1\n",
-    "a b c d e f g h j \n",
-    "an empty 9x9 board with the star points marked\n",
-    "\n",
-    "movement\n",
-    "\n",
-    "stones do not move once they have been placed. each stone or connected group of stones needs at least one liberty, which is an empty point directly next to it along a line. when the last liberty of an enemy group is filled, that group is captured and removed from the board. a player may not make a move that leaves their own group without liberties unless the move captures something first.\n",
-    "\n",
-    "the ko rule stops the game from repeating forever. if one player captures a single stone in a ko shape, the opponent may not immediately recapture and recreate the previous position, and must play somewhere else for at least one turn.\n",
-    "\n",
-    "a player may pass instead of placing a stone. when both players pass one after the other, the game ends, dead stones are removed, and the score is counted."
+static wchar_t *words2[] = {
+    L"notes on the game of go\n",
+    L"this article is about the board game. it is not about the programming language or the verb.\n",
+    L"a wooden board with black and white stones resting on the intersections.\n",
+    L"a traditional go set\n",
+    L"left to right: bowl of black stones, board, bowl of white stones\n",
+    L"origin: china, more than 2500 years ago\n",
+    L"genres \n",
+    L"\n",
+    L"board game\n",
+    L"abstract strategy game\n",
+    L"mind sport\n",
+    L"\n",
+    L"players 2\n",
+    L"chance none\n",
+    L"skills strategy, tactics, reading\n",
+    L"\n",
+    L"go is a board game for two players in which each side tries to surround more territory than the other. one player uses black stones and the other uses white stones, and they take turns placing a single stone on an empty intersection of the grid. the standard board has 19 horizontal and 19 vertical lines, giving 361 points, although smaller boards of 9x9 and 13x13 are popular with beginners and with players who want a shorter game.\n",
+    L"\n",
+    L"the game is very old. it began in china and later spread to korea and japan, where schools devoted to its study developed their own traditions of play and teaching. today it is played all over the world, both in clubs and online, and professional tournaments draw large audiences in east asia.\n",
+    L"\n",
+    L"although the rules can be explained in a few minutes, the number of possible positions is enormous. for many years this made go a very hard problem for computers. in 2016 the program alphago defeated lee sedol, one of the strongest players of his generation, in a five game match by a score of four to one.\n",
+    L"rules\n",
+    L"main idea: surround territory\n",
+    L"\n",
+    L"several rule sets are in use, including japanese, chinese, and american rules. they differ mainly in how the score is counted at the end of the game, and in most games they produce the same winner.\n",
+    L"setup\n",
+    L"setup at the start of a go game\n",
+    L"\n",
+    L"the board starts empty. black moves first, and white receives extra points, called komi, to make up for moving second. when one player is much stronger than the other, the weaker player takes black and may place several handicap stones on marked points before white makes a move.\n",
+    L"\n",
+    L"a b c d e f g h j \n",
+    L"9 . . . . . . . . . 9\n",
+    L"8 . . . . . . . . . 8\n",
+    L"7 . . + . . . + . . 7\n",
+    L"6 . . . . . . . . . 6\n",
+    L"5 . . . . + . . . . 5\n",
+    L"4 . . . . . . . . . 4\n",
+    L"3 . . + . . . + . . 3\n",
+    L"2 . . . . . . . . . 2\n",
+    L"1 . . . . . . . . . 1\n",
+    L"a b c d e f g h j \n",
+    L"an empty 9x9 board with the star points marked\n",
+    L"\n",
+    L"movement\n",
+    L"\n",
+    L"stones do not move once they have been placed. each stone or connected group of stones needs at least one liberty, which is an empty point directly next to it along a line. when the last liberty of an enemy group is filled, that group is captured and removed from the board. a player may not make a move that leaves their own group without liberties unless the move captures something first.\n",
+    L"\n",
+    L"the ko rule stops the game from repeating forever. if one player captures a single stone in a ko shape, the opponent may not immediately recapture and recreate the previous position, and must play somewhere else for at least one turn.\n",
+    L"\n",
+    L"a player may pass instead of placing a stone. when both players pass one after the other, the game ends, dead stones are removed, and the score is counted."
 };
 
 static const int words_count2 = sizeof(words2) / sizeof(words2[0]);
 
-static char *sample_entries[] = {
-  "entry 1",
-  "entry 2",
-  "entry 3",
-  "entry 4",
-  "entry 5",
-  "entry 6",
-  "entry 7",
-  "entry 8",
-  "entry 9",
-  "entry 10",
-  "entry 11",
-  "entry 12",
-  "entry 13",
-  "entry 14",
-  "entry 15",
-  "entry 16",
-  "entry 17",
-  "entry 18",
-  "entry 19",
-  "entry 20",
-  "entry 21",
-  "entry 22",
-  "entry 23",
-  "entry 24",
-  "entry 25",
-  "entry 26",
-  "entry 27",
-  "entry 28",
-  "entry 29",
-  "entry 30",
-  "entry 31",
-  "entry 32",
+static wchar_t *sample_entries[] = {
+  L"entry 1",
+  L"entry 2",
+  L"entry 3",
+  L"entry 4",
+  L"entry 5",
+  L"entry 6",
+  L"entry 7",
+  L"entry 8",
+  L"entry 9",
+  L"entry 10",
+  L"entry 11",
+  L"entry 12",
+  L"entry 13",
+  L"entry 14",
+  L"entry 15",
+  L"entry 16",
+  L"entry 17",
+  L"entry 18",
+  L"entry 19",
+  L"entry 20",
+  L"entry 21",
+  L"entry 22",
+  L"entry 23",
+  L"entry 24",
+  L"entry 25",
+  L"entry 26",
+  L"entry 27",
+  L"entry 28",
+  L"entry 29",
+  L"entry 30",
+  L"entry 31",
+  L"entry 32",
 };
 static const int sample_entries_count = sizeof(sample_entries) / sizeof(sample_entries[0]);
 

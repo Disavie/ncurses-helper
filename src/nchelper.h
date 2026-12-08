@@ -1,6 +1,8 @@
 #ifndef NCHELPER_H
 #define NCHELPER_H
+#define _XOPEN_SOURCE 700
 #include <ncurses.h>
+#include <curses.h>
 #include <stdint.h>
 #include <sys/types.h>
 #include <unistd.h>
@@ -130,7 +132,7 @@ typedef struct{
 
 typedef struct{
   uint32_t selection;
-  char **entries; 
+  wchar_t **entries; 
   uint32_t entries_count;
   int32_t cmax;
   int32_t rin ;
@@ -139,7 +141,7 @@ typedef struct{
 }selection_wh_data;
 
 typedef struct{
-  char **contents;
+  wchar_t **contents;
   int32_t rin ;
   int32_t cin;
   int32_t rmax;
@@ -164,7 +166,7 @@ typedef struct windowhandle{
   wh_type type;
   cursor curs;
   uint64_t flags;
-  char *title;
+  wchar_t *title;
   border_type border_type;
   uint8_t is_focused;
 

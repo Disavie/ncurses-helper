@@ -13,11 +13,11 @@
 
 
 size_t
-find_max_len(char **strs, size_t n){
+find_max_len(wchar_t **strs, size_t n){
   size_t i = 0;
   size_t max = 0;
   while(i < n){
-    size_t len = strlen(strs[i]);
+    size_t len = wcslen(strs[i]);
     max = len > max ?  len : max;
     i++;
   }
@@ -25,12 +25,13 @@ find_max_len(char **strs, size_t n){
 }
 
 size_t
-split_str(char **dests, char *src){
+split_str(wchar_t **dests, wchar_t *src){
   size_t i = 0;
-  char *line = strtok(src, "\n");
+  wchar_t *save;
+  wchar_t *line = wcstok(src, L"\n", &save);
   while(line != NULL){
     dests[i] = line;
-    line  = strtok(NULL, "\n");
+    line  = wcstok(NULL, L"\n", &save);
     i++;
   }
   return i;
@@ -67,22 +68,25 @@ main (int argc, char * argv[]){
   windowhandle wh;
   init_wh(&wh, WH_CONTAINER);
   wh.win = create_window(sy, sx, LINES, COLS);
-  wh.title = "Container 1";
+  wh.title = L"Container 1";
   wh.border_type = BORDER_ON;
   wh.is_focused = 1;
 
-  char buf[1024] = {0};
+  wchar_t buf[4096] = {0};
   FILE *fd = fopen("./examples/tree.txt", "r");
   if(fd == NULL){
     perror("fopen");
     die(NULL);
   }
-  size_t bytes = fread(buf, sizeof(char), 512, fd);
-  fclose(fd);
-  buf[bytes-1] = 0;
+  size_t iniaasdnasdj = 0;
 #define ENTRIES_MAX 100
-  char *entries[ENTRIES_MAX];
-  size_t count = split_str(entries, buf);
+  wchar_t *entries[ENTRIES_MAX];
+  while(fgetws(buf, 4096, fd) && iniaasdnasdj < ENTRIES_MAX){
+    entries[iniaasdnasdj] = malloc((wcslen(buf) + 1) * sizeof(wchar_t));
+    wcscpy(entries[iniaasdnasdj], buf);
+    iniaasdnasdj++;
+  }
+  fclose(fd);
 
 
   int sy2, sx2;
@@ -92,13 +96,13 @@ main (int argc, char * argv[]){
   windowhandle selectionbox;
   init_wh(&selectionbox, WH_SELECTION);
   selectionbox.win = create_window(sy2,  sx2, my2/2, mx2/2);
-  selectionbox.title = "Scrollable,Wrap,Mouse";
+  selectionbox.title = L"Scrollable,Wrap,Mouse";
   selectionbox.flags |= (NCH_SCROLLABLE | NCH_SHOW_TITLE | NCH_SELECTION_WRAP | NCH_ENABLE_MOUSE);
   selectionbox.data.selection = (selection_wh_data){
     .entries = entries,
-    .entries_count = count,
+    .entries_count = iniaasdnasdj,
     .selection = 0,
-    .cmax = find_max_len(entries, count),
+    .cmax = find_max_len(entries, iniaasdnasdj),
  };
   int starty, startx;
 
@@ -107,7 +111,7 @@ main (int argc, char * argv[]){
   windowhandle textarea;
   init_wh(&textarea, WH_TEXTAREA);
   textarea.win = create_window(starty, startx, my2, mx2/2);
-  textarea.title = "TextArea";
+  textarea.title = L"TextArea";
   textarea.flags |= NCH_SHOW_TITLE;
 
 

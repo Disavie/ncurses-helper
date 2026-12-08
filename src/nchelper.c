@@ -1,4 +1,6 @@
+#define _XOPEN_SOURCE 700
 #include <ncurses.h>
+#include <curses.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -134,7 +136,7 @@ wh_apply_decorations(const windowhandle *wh){
     wattroff(wh->win, NCH_HL_COL); 
   }
   if(wh->flags & NCH_SHOW_TITLE)
-    mvwprintw(wh->win, 0, (mx - strlen(wh->title))/2, "%s", wh->title);
+    mvwaddwstr(wh->win, 0, (mx - wcslen(wh->title))/2, wh->title);
 }
 
 WINDOW *
@@ -175,10 +177,10 @@ toggle_checkbutton(windowhandle *wh){
   return 0;
 }
 
-char *
+wchar_t *
 wh_selction_select(windowhandle *wh){
   assert(is_wh_type(wh, WH_SELECTION) == 1); 
-  char **data = wh->data.selection.entries;
+  wchar_t **data = wh->data.selection.entries;
   return wh->data.selection.entries[wh->data.selection.selection];
 }
 
@@ -629,10 +631,10 @@ selection_wh_updater(windowhandle *wh){
   //Print each row in the selection list
   for(int row = 0; row < height && d->rin + row < d->entries_count; row++){
     int i = d->rin + row;
-    const char *line = d->entries[i];
-    int start = MIN((int)d->cin, (int)strlen(line));
+    const wchar_t *line = d->entries[i];
+    int start = MIN((int)d->cin, (int)wcslen(line));
     if(d->selection == i) wattron(wh->win, A_REVERSE);
-    mvwprintw(wh->win, row + border_offset, border_offset, "%-*.*s", width, width, line + start);
+    mvwaddwstr(wh->win, row + border_offset, border_offset, line + start);
     wattroff(wh->win, A_REVERSE);
   }
 
@@ -669,73 +671,15 @@ buffer_wh_updater(windowhandle *wh){
 
   //Print each row in the buffer
   for(int row = 0; row < height && d->rin + row < d->rmax; row++){
-    if(strlen(d->contents[d->rin + row]) < d->cin)
-      continue;
-    for(int col = 0; col < width; col++){
-      int c = d->contents[d->rin + row][d->cin + col];
-      if( c == '\0' || c == '\n')
-        break;
-      mvwaddch(wh->win, row + border_offset, col + border_offset, c);
-    }
+    wchar_t *line = d->contents[d->rin + row];
+    if(wcslen(line) <= d->cin) continue;
+    mvwaddnwstr(wh->win, row + border_offset, border_offset, line + d->cin, width);
+
   }
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
   queue_wh_if_visible(wh);
 }
-
-void //I gotta figure out what to do with this maybe just delete atp 
-fast_scrollable_wh_updater(windowhandle *wh){
-
-  buffer_wh_data *d = (buffer_wh_data *)&wh->data;
-  werase(wh->win);
-  int my, mx;
-  getmaxyx(wh->win,my, mx);
-  int border_offset = get_border_offset(wh);
-  wh_apply_decorations(wh);
-
-  int width  = mx - (border_offset*2);
-  int height = my - (border_offset*2);
-  int right = border_offset + width - 1;
-  int bottom = border_offset + height - 1;
-  //Keep cursor in bounds
-  if(wh->curs.y < border_offset) {
-    if(d->rin > 0){
-      d->rin--;
-    }
-    wh->curs.y = border_offset;
-  } else if(wh->curs.y > bottom){
-    if(d->rin + height < d->rmax){
-      d->rin++;
-    }
-    wh->curs.y = bottom;
-  }
-
-  if(wh->curs.x < border_offset){
-    if(d->cin > 0){
-      d->cin--;
-    }
-    wh->curs.x = border_offset;
-  } else if(wh->curs.x > right){
-    if(d->cin + width < d->cmax){
-      d->cin++;
-    }
-    wh->curs.x = right;
-  }
-
-  for(int row = 0; row < height && d->rin + row < d->rmax; row++){
-    const char *line = d->contents[d->rin + row];
-    int n = (int)strcspn(line, "\n") - (int)d->cin;
-    if(n <= 0)
-        continue;
-    if(n > width)
-        n = width;
-    mvwprintw(wh->win, row + border_offset, border_offset, "%.*s", n, line + d->cin);
-  }
-
-  wmove(wh->win, wh->curs.y, wh->curs.x);
-  queue_wh_if_visible(wh);
-}
-
 
 int
 find_mouse_event_window(windowhandle *handles, const size_t n, mouse_event ev){
