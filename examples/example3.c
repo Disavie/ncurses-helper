@@ -251,6 +251,9 @@ main (int argc, char * argv[]){
                   if(is_wh_type(awh, WH_INPUT)){
                     int rc = write_to_input_wh(awh, c);
                     handles[active].curs.x += rc;
+                  }else if(is_wh_type(awh, WH_TEXTAREA)){
+                    int rc = write_to_textarea_wh(awh, c);
+                    handles[active].curs.x += rc;
                   }
                 }
     }

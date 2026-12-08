@@ -330,6 +330,9 @@ int toggle_checkbutton(windowhandle *wh);
  */
 int write_to_input_wh(windowhandle *wh, int ch);
 int delete_to_input_wh(windowhandle *wh);
+
+
+int write_to_textarea_wh(windowhandle *wh, int ch);
 /*
  *Initializes @wh with default values
  * sets the type to @type and inferences the updater based on the type

@@ -311,9 +311,9 @@ write_to_textarea_wh(windowhandle *wh, int ch){
   sanitize(ch, buf, INPUT_MAX);
 
   size_t add = strlen(buf);
-  int col = wh->curs.x + wh->data.input.cin - get_border_offset(wh);
+  int col = wh->curs.x + d->cin - get_border_offset(wh);
   size_t pos = MIN(MAX(col, 0), length);
-  wh->data.input.input =str_insert(contents[r], length, pos, buf);
+  d->contents[r] = str_insert(contents[r], length, pos, buf);
   return add;
 }
 
