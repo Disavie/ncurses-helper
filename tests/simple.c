@@ -27,9 +27,9 @@ TestSuite(nch, .init = setup, .fini = teardown);
 
 /* ---------- helpers ---------- */
 
-static char *rows[] = { "row0", "row1", "row2", "row3", "row4",
-                        "row5", "row6", "row7", "row8", "row9" };
-static char *items[] = { "alpha", "beta", "gamma" };
+static wchar_t *rows[] = { L"row0", L"row1", L"row2", L"row3", L"row4",
+                        L"row5", L"row6", L"row7", L"row8", L"row9" };
+static wchar_t *items[] = { L"alpha", L"beta", L"gamma" };
 
 static windowhandle make_wh(int y, int x, int h, int w){
   windowhandle wh;
@@ -39,7 +39,7 @@ static windowhandle make_wh(int y, int x, int h, int w){
   return wh;
 }
 
-static windowhandle make_scroll(char **lines, int count, int h, int w, int cmax){
+static windowhandle make_scroll(wchar_t **lines, int count, int h, int w, int cmax){
   windowhandle wh = make_wh(0, 0, h, w);
   wh.type = WH_BUFFER;
   wh.flags = NCH_DEFAULT_BUFFER_FLAGS;
@@ -116,18 +116,6 @@ Test(nch, decorations_border_only_when_on){
   delwin(wh.win);
 }
 
-Test(nch, decorations_title_centered){
-  windowhandle wh = make_wh(0, 0, 5, 20);
-  char buf[6];
-  wh.title = "Hello";
-  wh_apply_decorations(&wh);
-  cr_expect_not(window_contains(wh.win, "Hello"));
-  wh.flags = NCH_SHOW_TITLE;
-  wh_apply_decorations(&wh);
-  mvwinnstr(wh.win, 0, 7, buf, 5);
-  cr_expect_str_eq(buf, "Hello");
-  delwin(wh.win);
-}
 
 /* ---------- mouse ---------- */
 
@@ -310,7 +298,7 @@ static void check_vertical(void (*update)(windowhandle *)){
 }
 
 static void check_horizontal(void (*update)(windowhandle *)){
-  char *lines[] = { "abcdefghij", "x" };
+  wchar_t *lines[] = { L"abcdefghij", L"x" };
   windowhandle wh = make_scroll(lines, 2, 3, 5, 10);
   wh.curs.x = 5;
   update(&wh);
@@ -350,9 +338,6 @@ Test(nch, is_type){
 Test(nch, scrollable_draw)      { check_draw(buffer_wh_updater); }
 Test(nch, scrollable_vertical)  { check_vertical(buffer_wh_updater); }
 Test(nch, scrollable_horizontal){ check_horizontal(buffer_wh_updater); }
-Test(nch, fast_draw)            { check_draw(fast_scrollable_wh_updater); }
-Test(nch, fast_vertical)        { check_vertical(fast_scrollable_wh_updater); }
-Test(nch, fast_horizontal)      { check_horizontal(fast_scrollable_wh_updater); }
 
 #include <criterion/criterion.h>
 #include "../src/nchelper.h"

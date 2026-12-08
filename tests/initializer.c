@@ -34,6 +34,7 @@ Test(init, basic_init){
   cr_expect_eq(wh.type, WH_GENERIC);
   cr_expect_eq(wh.flags, NCH_DEFAULT_FLAGS);
   cr_expect_eq(wh.border_type, BORDER_ON);
+  delete_wh(&wh);
 
 }
 
@@ -53,6 +54,7 @@ Test(init, selection_init){
   cr_expect_eq(wh.type, WH_SELECTION);
   cr_expect_eq(wh.flags, NCH_DEFAULT_SELECTION_FLAGS);
   cr_expect_eq(wh.border_type, BORDER_ON);
+  delete_wh(&wh);
 
 }
 
@@ -63,6 +65,7 @@ Test(init, basic_null){
   cr_expect_eq(wh.type, WH_GENERIC);
   cr_expect_eq(wh.flags, NCH_DEFAULT_FLAGS);
   cr_expect_eq(wh.border_type, BORDER_ON);
+  delete_wh(&wh);
 }
 Test(init, textarea){
   windowhandle wh;
@@ -75,6 +78,7 @@ Test(init, textarea){
   cr_expect_eq(wh.data.textarea.cmax, 0);
   cr_expect_eq(wh.data.textarea.rin, 0);
   cr_expect_eq(wh.data.textarea.rmax, 1);
+  delete_wh(&wh);
 
 }
 
@@ -85,6 +89,7 @@ Test(init, basic_container){
   cr_expect_eq(wh.type, WH_CONTAINER);
   cr_expect_eq(wh.flags, NCH_DEFAULT_CONTAINER_FLAGS);
   cr_expect_eq(wh.border_type, BORDER_ON);
+  delete_wh(&wh);
 }
 
 Test(init, basic_checkbutton){
@@ -94,6 +99,7 @@ Test(init, basic_checkbutton){
   cr_expect_eq(wh.type, WH_CHECKBUTTON);
   cr_expect_eq(wh.flags, NCH_DEFAULT_CHECKBUTTON_FLAGS);
   cr_expect_eq(wh.border_type, BORDER_ON);
+  delete_wh(&wh);
 }
 
 
