@@ -91,7 +91,11 @@ typedef struct{
 }input_wh_data;
 
 typedef struct{
-  //TODO
+  char **contents;
+  int32_t rin ;
+  int32_t cin;
+  int32_t rmax;
+  int32_t cmax;
 }textarea_wh_data;
 
 typedef struct{
@@ -380,6 +384,11 @@ void delete_textarea_wh(windowhandle *wh);
 
 static inline void nch_set_hl_color(short fg, short bg) { init_pair(NCH_HL_PAIR, fg, bg); }
 void for_each(void *items, size_t size, size_t n, void (*operation)(void *item));
-
+/*
+ * Inserts src at dest+pos. dest must be null or allocated
+ * called realloc and returns a pointer to the 'string-inserted string'
+ * What a dumb sentence i just wrote
+ */
+char * str_insert(char *dest, const size_t dlen, const size_t pos, const char *src);
 
 #endif

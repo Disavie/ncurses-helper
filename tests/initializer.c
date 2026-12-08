@@ -63,6 +63,18 @@ Test(init, basic_null){
   cr_expect_eq(wh.type, WH_GENERIC);
   cr_expect_eq(wh.flags, NCH_DEFAULT_FLAGS);
   cr_expect_eq(wh.border_type, BORDER_ON);
+}
+Test(init, textarea){
+  windowhandle wh;
+  init_wh(&wh, WH_TEXTAREA);
+  cr_expect_eq(wh.updater, textarea_wh_updater);
+  cr_expect_eq(wh.type, WH_TEXTAREA);
+  cr_expect_eq(wh.flags, NCH_DEFAULT_TEXTAREA_FLAGS);
+  cr_expect_eq(wh.border_type, BORDER_ON);
+  cr_expect_eq(wh.data.textarea.cin, 0);
+  cr_expect_eq(wh.data.textarea.cmax, 0);
+  cr_expect_eq(wh.data.textarea.rin, 0);
+  cr_expect_eq(wh.data.textarea.rmax, 1);
 
 }
 
@@ -174,3 +186,6 @@ Test(nch, inside_size){
 
   delwin(wh.win);
 }
+
+
+

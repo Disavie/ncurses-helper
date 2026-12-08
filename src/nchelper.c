@@ -27,7 +27,7 @@ init_wh(windowhandle *wh, wh_type type){
   wh->flags = NCH_DEFAULT_FLAGS;
   wh->is_focused = 0;
   wh->win = NULL;
-  memset(&wh->data, 0, sizeof(wh->data));
+  memset(&wh->data, 0, sizeof(generic_wh_data));
 
   wh->type = type;
   switch(type){
@@ -50,7 +50,7 @@ init_wh(windowhandle *wh, wh_type type){
       init_input_wh(wh);
       break;
     case WH_TEXTAREA:
-      init_input_wh(wh);
+      init_textarea_wh(wh);
       break;
     default:
       wh->updater = generic_wh_updater;
@@ -96,7 +96,7 @@ init_input_wh(windowhandle *wh){
   wh->updater = input_wh_updater;
   wh->flags = NCH_DEFAULT_INPUT_FLAGS;
   wh->data.input.default_text = "";
-  wh->data.input.input = (char *)calloc(1, 1);
+  wh->data.input.input = (char *)calloc(1, sizeof(char *));
   wh->curs.x = get_border_offset(wh);
 }
 
@@ -104,7 +104,11 @@ void
 init_textarea_wh(windowhandle *wh){
   wh->updater = textarea_wh_updater;
   wh->flags = NCH_DEFAULT_TEXTAREA_FLAGS;
-  //?
+  wh->data.textarea.contents = (char **)calloc(1, sizeof(char **));
+  char *r = (char *)calloc(1, sizeof(char *));
+  wh->data.textarea.contents[0] = r;
+  assert(*r == 0);
+  wh->data.textarea.rmax = 1; //Give at least 1 row to type on
 }
 
 void
@@ -293,11 +297,31 @@ input_wh_updater(windowhandle *wh){
   queue_wh_if_visible(wh);
 
 }
+int
+write_to_textarea_wh(windowhandle *wh, int ch){
+  assert(is_wh_type(wh, WH_TEXTAREA));
+  textarea_wh_data *d = (textarea_wh_data *)&wh->data;
+  //if(ch == KEY_ENTER) // deal with you later
+
+  char **contents = d->contents;
+  int r = wh->curs.y + d->rin - get_border_offset(wh);
+  assert(r < d->rmax);
+  size_t length = strlen(contents[r]);
+
+  char buf[INPUT_MAX] = {0};
+  sanitize(ch, buf, INPUT_MAX);
+
+  size_t add = strlen(buf);
+  int col = wh->curs.x + wh->data.input.cin - get_border_offset(wh);
+  size_t pos = MIN(MAX(col, 0), length);
+  wh->data.input.input =str_insert(contents[r], length, pos, buf);
+  return add;
+}
+
 
 void
 textarea_wh_updater(windowhandle *wh){
   assert(is_wh_type(wh, WH_TEXTAREA) == 1);
-  /*
   generic_wh_updater(wh);
 
   textarea_wh_data *d = (textarea_wh_data *)&wh->data;
@@ -306,11 +330,63 @@ textarea_wh_updater(windowhandle *wh){
   getmaxyx(wh->win,my, mx);
   int border_offset = get_border_offset(wh);
 
+  int width  = mx - (border_offset*2);
+  int height = my - (border_offset*2);
+
+
+  const char *line;
+  line = d->contents[wh->curs.y + d->cin - border_offset];
+  int len = strlen(line);
+
+  /* below can probably get pulled into its own function since 
+   * ive written it 3 times atp
+   * get textarea working then do that
+   */
+  int idx = wh->curs.x - border_offset + d->cin;
+  idx = MAX(0, MIN(idx, len));
+  int max_cin = MAX(0, len - width + 1);
+  int cin = MIN((int)d->cin, max_cin);
+  cin = MIN(cin, idx);
+  d->cin = cin;
+  wh->curs.x = border_offset + idx - cin;
+
+  int yidx = wh->curs.y - border_offset + d->rin;
+  yidx = MAX(0, MIN(yidx, d->rmax));
+  int max_rin = MAX(0, d->rmax - height + 1);
+  int rin = MIN((int)d->rin, max_rin);
+  rin = MIN(rin, yidx);
+  d->rin = rin;
+  wh->curs.y = border_offset + yidx - rin;
+
+  binding_info_t binfo = {
+    .flags = wh->flags,
+    .border_offset = border_offset,
+    .my = my,
+    .mx = mx,
+    .rmax = d->rmax,
+    .cmax = d->cmax,
+    .rin = &d->rin,
+    .cin = &d->cin,
+    .curs = &wh->curs
+  };
+  bind_wh_cursor(&binfo);
+
+  //Print each row in the buffer
+  for(int row = 0; row < height && d->rin + row < d->rmax; row++){
+    if(strlen(d->contents[d->rin + row]) < d->cin)
+      continue;
+    for(int col = 0; col < width; col++){
+      int c = d->contents[d->rin + row][d->cin + col];
+      if( c == '\0' || c == '\n')
+        break;
+      mvwaddch(wh->win, row + border_offset, col + border_offset, c);
+    }
+  }
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
   queue_wh_if_visible(wh);
-  */
 }
+
 void
 submitbutton_wh_updater(windowhandle *wh){
   assert(is_wh_type(wh, WH_SUBMITBUTTON) == 1);
@@ -677,10 +753,6 @@ for_each(void *items, size_t size, size_t n, void (*operation)(void *item)){
   }
 }
 
-
-
-
-
 void
 delete_wh(windowhandle *wh){
   switch(wh->type){
@@ -703,7 +775,7 @@ delete_wh(windowhandle *wh){
       delete_input_wh(wh);
       break;
     case WH_TEXTAREA:
-      delete_input_wh(wh);
+      delete_textarea_wh(wh);
       break;
     default:;
   }
@@ -735,5 +807,8 @@ void delete_input_wh(windowhandle *wh){
   free(wh->data.input.input);
 }
 void delete_textarea_wh(windowhandle *wh){
- ;
+  for(size_t i = 0; i < wh->data.textarea.rmax; i++){
+    free(wh->data.textarea.contents[i]);
+  }
+  free(wh->data.textarea.contents);
 }
