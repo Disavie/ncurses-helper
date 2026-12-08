@@ -175,6 +175,14 @@ toggle_checkbutton(windowhandle *wh){
   return 0;
 }
 
+char *
+wh_selction_select(windowhandle *wh){
+  assert(is_wh_type(wh, WH_SELECTION) == 1); 
+  char **data = wh->data.selection.entries;
+  return wh->data.selection.entries[wh->data.selection.selection];
+}
+
+
 static void
 sanitize(int c, char *dest, size_t n){
 
@@ -589,7 +597,8 @@ bind_wh_cursor(binding_info_t *info){
 
 
 
-void selection_wh_updater(windowhandle *wh){
+void 
+selection_wh_updater(windowhandle *wh){
   assert(is_wh_type(wh, WH_SELECTION) == 1);
   generic_wh_updater(wh);
 
@@ -614,7 +623,6 @@ void selection_wh_updater(windowhandle *wh){
     .curs = &wh->curs
   };
   bind_wh_cursor(&binfo);
-
   //Update selection
   d->selection = d->rin + wh->curs.y - border_offset;
 

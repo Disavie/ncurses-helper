@@ -4,6 +4,7 @@
 #include <stdint.h>
 #include <sys/types.h>
 #include <unistd.h>
+#include <wchar.h>
 #include "nch_dll.h"
 
 #define mouse_event MEVENT //I don't like MEVENT bro
