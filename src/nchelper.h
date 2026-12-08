@@ -332,6 +332,17 @@ int write_to_input_wh(windowhandle *wh, int ch);
 int delete_to_input_wh(windowhandle *wh);
 
 
+enum cursor_move_dir{
+  ROW_DEC = -2,
+  COL_INC = -1,
+  COL_DEC =  1,
+  ROW_INC =  2
+};
+/*
+ * simlar to above, except instead of returning the number of characters
+ * that were inserted/delete, returns an enum that specifies
+ * the direction of change in cursor
+ */
 int write_to_textarea_wh(windowhandle *wh, int ch);
 int delete_to_textarea_wh(windowhandle *wh);
 /*

@@ -209,11 +209,6 @@ delete_to_input_wh(windowhandle *wh){
   return 1;
 }
 
-int
-delete_to_textarea_wh(windowhandle *wh){
-
-  return 0;
-}
 void
 str_del_inline(char *s, const size_t len, const size_t pos){
   memmove(s + pos - 1, s + pos, len - pos + 1);
@@ -306,8 +301,38 @@ input_wh_updater(windowhandle *wh){
 
   wmove(wh->win, wh->curs.y, wh->curs.x);
   queue_wh_if_visible(wh);
-
 }
+
+int
+delete_to_textarea_wh(windowhandle *wh){
+  assert(is_wh_type(wh, WH_TEXTAREA));
+  textarea_wh_data *d = (textarea_wh_data *)&wh->data;
+  //assert(ch != KEY_ENTER); //ill deal with you later
+  /*
+   * 1. find row                        [x]
+   * 2. find inline position
+   * 3. del
+   *
+   * *handle deleting at start of line
+   *
+   */
+  
+  char **contents = d->contents;
+  int r = wh->curs.y + d->rin - get_border_offset(wh);
+  assert(r < d->rmax);
+  size_t length = strlen(contents[r]);
+  
+  if(length == 0) return 0;
+
+  int col = wh->curs.x + wh->data.input.cin - get_border_offset(wh);
+  if (col <= 0) return 0;
+
+  size_t pos = MIN(col, length); //inline position
+  str_del_inline(contents[r], length, pos);
+
+  return 1;
+}
+
 int
 write_to_textarea_wh(windowhandle *wh, int ch){
   assert(is_wh_type(wh, WH_TEXTAREA));
