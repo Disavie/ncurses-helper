@@ -26,10 +26,13 @@ void
 init_wh(windowhandle *wh, wh_type type){
   /*Apply general settings*/
   wh->border_type = BORDER_ON;
-  wh->curs = (cursor){0, 0};
   wh->flags = NCH_DEFAULT_FLAGS;
   wh->is_focused = 0;
   wh->win = NULL;
+  /* Place cursor in the correct upper left corner*/
+  int border_offset = wh->border_type == BORDER_ON ? 1 : 0; 
+  wh->curs.y = border_offset;
+  wh->curs.x = border_offset;
   memset(&wh->data, 0, sizeof(generic_wh_data));
 
   wh->type = type;
