@@ -11,6 +11,8 @@ EXAMPLED = examples/
 LIB      = $(BIND)libnchelper.a
 EXAMPLE_SRCS := $(wildcard $(EXAMPLED)*.c)
 EXAMPLE_BINS := $(patsubst $(EXAMPLED)%.c,$(BIND)%,$(EXAMPLE_SRCS))
+INSTALL_INC = ${HOME}/.local/include/
+INSTALL_LIB = ${HOME}/.local/lib/
 
 EXAMPLE_BINS = $(patsubst $(EXAMPLED)%.c,$(BIND)%, $(wildcard $(EXAMPLED)*.c))
 TEST_BINS = $(patsubst $(TESTD)%.c,$(TESTD)bin/%, $(wildcard $(TESTD)*.c))
@@ -18,6 +20,10 @@ TEST_BINS = $(patsubst $(TESTD)%.c,$(TESTD)bin/%, $(wildcard $(TESTD)*.c))
 .PHONY: all clean examples tests lib
 
 all: examples tests lib
+
+install: lib
+	cp ${LIB} ${INSTALL_LIB}
+	cp src/nchelper.h ${INSTALL_INC}
 
 tests: $(TEST_BINS)
 
