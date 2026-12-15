@@ -774,12 +774,6 @@ get_focused_leaf(windowhandle *wh){
     wh = &wh->data.container.children[wh->data.container.active_child];
   return wh;
 }
-void
-for_each(void *items, size_t size, size_t n, void (*operation)(void *item)){
-  for(size_t i = 0; i < n; i++){
-    operation(items+(i * size));
-  }
-}
 
 void
 delete_wh(windowhandle *wh){
@@ -822,9 +816,8 @@ static void __delete_wh(void *w){
   delete_wh(w);
 }
 void delete_container_wh(windowhandle *wh){
-  for_each(wh->data.container.children, sizeof(windowhandle),
-      wh->data.container.children_count,
-      __delete_wh);
+  for(size_t i = 0; i < wh->data.container.children_count; i++)
+    delete_wh(&wh->data.container.children[i]);
 }
 void delete_checkbutton_wh(windowhandle *wh){
   ;

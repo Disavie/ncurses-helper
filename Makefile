@@ -1,8 +1,8 @@
 CC     = cc
-#CFLAGS = -std=c99 -Wall -Wno-deprecated-declarations -g -Isrc 
-CFLAGS = -std=c99 -Wall -Wno-deprecated-declarations -g -Isrc -fsanitize=address
-#LDLIBS = -lncurses
-LDLIBS = -lasan -lncursesw 
+CFLAGS = -std=c99 -Wall -Wno-deprecated-declarations -Isrc 
+#CFLAGS = -std=c99 -Wall -Wno-deprecated-declarations -g -Isrc -fsanitize=address
+LDLIBS = -lncursesw
+#LDLIBS = -lasan -lncursesw 
 TEST_LDLIBS = -lcriterion
 SRC      = src/nchelper.c src/nchelper.h 
 BIND     = bin/
@@ -24,6 +24,7 @@ all: examples tests lib
 install: lib
 	cp ${LIB} ${INSTALL_LIB}
 	cp src/nchelper.h ${INSTALL_INC}
+	cp src/nch_dll.h ${INSTALL_INC}
 
 tests: $(TEST_BINS)
 

@@ -45,6 +45,8 @@
 #define CTRL_F 0x06
 #define CTRL_N 0x0E
 #define CTRL_P 0x10
+#define CTRL_U 0x15
+#define KEY_DEL 0x7F
 #define KEY_ESCAPE 27
 #define KEY_TAB '\t'
 
@@ -403,7 +405,6 @@ void delete_textarea_wh(windowhandle *wh);
 /* Misc/util functions */
 
 static inline void nch_set_hl_color(short fg, short bg) { init_pair(NCH_HL_PAIR, fg, bg); }
-void for_each(void *items, size_t size, size_t n, void (*operation)(void *item));
 /*
  * Inserts src at dest+pos. dest must be null or allocated
  * called realloc and returns a pointer to the 'string-inserted string'
