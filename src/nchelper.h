@@ -352,6 +352,32 @@ enum cursor_move_dir{
  */
 int write_to_textarea_wh(windowhandle *wh, int ch);
 int delete_to_textarea_wh(windowhandle *wh);
+
+
+/*
+ * @wh selection box
+ * @target entry we are trying to find, matches exactly
+ *
+ * @return index in data.entries of target
+ *  or -1 if not found
+ * To Do: add a lazy find
+ */
+int selction_wh_find_entry(const windowhandle * wh, const wchar_t * target);
+/*
+ * @wh selection box
+ * @target entry we are trying to find, matches exactly
+ *
+ * @return index first entry that contains substr target
+ *  or -1 if not found
+ */
+int selction_wh_lazy_find_entry(const windowhandle * wh, const wchar_t * target);
+/*
+ * @wh selection
+ * @index index to change to
+ *
+ * Changes the selection of wh to index, scrolls if flag is set
+ */
+void change_selection(windowhandle *wh, const int index);
 /*
  *Initializes @wh with default values
  * sets the type to @type and inferences the updater based on the type

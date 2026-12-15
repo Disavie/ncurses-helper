@@ -775,6 +775,50 @@ get_focused_leaf(windowhandle *wh){
   return wh;
 }
 
+
+void
+change_selection(windowhandle *wh, const int index){
+  assert(wh->type == WH_SELECTION);
+  int my, mx;
+  get_inside_size(wh, &my, &mx);
+  int *rin = &wh->data.selection.rin;
+  if((wh->flags & NCH_SCROLLABLE) != 0){
+    if(index > *rin + my){
+      while(*rin + my < index)
+        (*rin)++;
+    }else if(index < *rin){
+      while(*rin > index)
+        (*rin)--;
+    }
+  }
+  wh->curs.y =  index + get_border_offset(wh) - *rin;
+}
+int 
+selction_wh_find_entry(const windowhandle *restrict wh, const wchar_t *restrict target){
+  assert(wh->type == WH_SELECTION);
+  int i = 0;
+  while(i < wh->data.selection.entries_count){
+    if(wcscmp(wh->data.selection.entries[i], target) == 0)
+      return i;
+    i++;
+  }
+  return -1;
+}
+int 
+selction_wh_lazy_find_entry(const windowhandle *restrict wh, const wchar_t *restrict target){
+  assert(wh->type == WH_SELECTION);
+  int i = 0;
+  while(i < wh->data.selection.entries_count){
+    if(wcsstr(wh->data.selection.entries[i], target) != 0)
+      return i;
+    i++;
+  }
+  return -1;
+}
+
+
+
+
 void
 delete_wh(windowhandle *wh){
   switch(wh->type){
