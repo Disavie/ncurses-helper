@@ -635,13 +635,15 @@ selection_wh_updater(windowhandle *wh){
   for(int row = 0; row < height && d->rin + row < d->entries_count; row++){
     int i = d->rin + row;
     const wchar_t *line = d->entries[i];
-    int n = (int)wcscspn(line, L"\n") - (int)d->cin;
+    int len = (int)wcscspn(line, L"\n");
+    int skip = (int)d->cin < len ? d->cin : len;
+    int n = len - skip;
     if(n > width) n = width;
     if(d->selection == i){
       wattron(wh->win, A_REVERSE);
       mvwchgat(wh->win, row + border_offset, border_offset, width, A_REVERSE, 0, NULL);
     }
-    mvwaddnwstr(wh->win, row + border_offset, border_offset, line + d->cin, n);
+    mvwaddnwstr(wh->win, row + border_offset, border_offset, line + skip, n);
     wattroff(wh->win, A_REVERSE);
   }
 
