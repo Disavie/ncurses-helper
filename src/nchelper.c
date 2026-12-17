@@ -154,7 +154,6 @@ WINDOW *
 create_window(int y, int x, int my, int mx){
   WINDOW *win = newwin(my,mx,y,x);
   box(win,0,0);
-  wrefresh(win);
   return win;
 }
 
