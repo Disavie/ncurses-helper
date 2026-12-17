@@ -46,6 +46,9 @@ init_wh(windowhandle *wh, wh_type type){
     case WH_CONTAINER:
       init_container_wh(wh);
       break;
+    case WH_CONTAINER2:
+      init_container2_wh(wh);
+      break;
     case WH_CHECKBUTTON:
       init_checkbutton_wh(wh);
       break;
@@ -78,6 +81,11 @@ init_selection_wh(windowhandle *wh){
 void
 init_container_wh(windowhandle *wh){
   wh->updater = container_wh_updater;
+  wh->flags = NCH_DEFAULT_CONTAINER_FLAGS;
+}
+void
+init_container2_wh(windowhandle *wh){
+  wh->updater = container2_wh_updater;
   wh->flags = NCH_DEFAULT_CONTAINER_FLAGS;
 }
 
@@ -547,6 +555,34 @@ container_wh_updater(windowhandle *wh){
   }
   queue_wh_if_visible(active);
 }
+void
+container2_wh_updater(windowhandle *wh){
+  assert(is_wh_type(wh, WH_CONTAINER2) == 1);
+  container2_wh_data *d = (container2_wh_data *)&wh->data;
+
+  generic_wh_updater(wh);
+
+  //Refresh container?
+  if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
+
+  windowhandle *active = d->children[d->active_child];
+  for(int i = 0; i < d->children_count; i++){
+    d->children[i]->is_focused = wh->is_focused && i == d->active_child;
+  }
+
+  //Pass cursor info to child to let them handle it
+  active->curs = wh->curs;
+  update_wh_group(*d->children, d->children_count);
+
+  //Where does the child want its cursor
+  wh->curs = active->curs;
+
+  //Refresh active child?
+  if(active->flags & NCH_IS_VISIBLE){
+    wmove(active->win, active->curs.y, active->curs.x);
+  }
+  queue_wh_if_visible(active);
+}
 
 
 int
@@ -706,6 +742,13 @@ find_mouse_event_window(windowhandle *handles, const size_t n, mouse_event ev){
       if(rc != -1)
         wh->data.container.active_child = rc;
     }
+    if(wh->type == WH_CONTAINER2){
+      windowhandle *children = *wh->data.container2.children;
+      int child_count = wh->data.container.children_count;
+      int rc = find_mouse_event_window(children, child_count, ev);
+      if(rc != -1)
+        wh->data.container.active_child = rc;
+    }
     return i;
   }
   return -1;
@@ -718,6 +761,18 @@ snap_cursor_to_click(windowhandle *wh, mouse_event ev){
     return;
   }
 
+  if(is_wh_type(wh, WH_CONTAINER2)){
+    container2_wh_data *d = &wh->data.container2;
+    if(d->active_child < d->children_count){
+      windowhandle *child = d->children[d->active_child];
+      if((child->flags & NCH_ENABLE_MOUSE) &&
+          wenclose(child->win, ev.y, ev.x)){
+        snap_cursor_to_click(child, ev);  
+        wh->curs = child->curs;          
+        return;
+      }
+    }
+  }
   if(is_wh_type(wh, WH_CONTAINER)){
     container_wh_data *d = &wh->data.container;
     if(d->active_child < d->children_count){
@@ -739,6 +794,10 @@ void
 scroll_wh(windowhandle *wh, int dy){
   if(is_wh_type(wh, WH_CONTAINER)){
     scroll_wh(&wh->data.container.children[wh->data.container.active_child], dy);
+    return;
+  }
+  if(is_wh_type(wh, WH_CONTAINER2)){
+    scroll_wh(wh->data.container2.children[wh->data.container.active_child], dy);
     return;
   }
   if(!(wh->flags & NCH_SCROLLABLE)) return;
@@ -772,8 +831,18 @@ scroll_wh(windowhandle *wh, int dy){
 
 windowhandle *
 get_focused_leaf(windowhandle *wh){
-  while(is_wh_type(wh, WH_CONTAINER))
-    wh = &wh->data.container.children[wh->data.container.active_child];
+    while(is_wh_type(wh, WH_CONTAINER) || is_wh_type(wh, WH_CONTAINER2)){
+      switch(wh->type){
+        case WH_CONTAINER:
+          wh = &wh->data.container.children[wh->data.container.active_child];
+          break;
+        case WH_CONTAINER2:
+          wh = wh->data.container2.children[wh->data.container.active_child];
+          break;
+        default:
+          break;
+      }
+    }
   return wh;
 }
 
@@ -833,6 +902,9 @@ delete_wh(windowhandle *wh){
     case WH_CONTAINER:
       delete_container_wh(wh);
       break;
+    case WH_CONTAINER2:
+      delete_container2_wh(wh);
+      break;
     case WH_CHECKBUTTON:
       delete_checkbutton_wh(wh);
       break;
@@ -864,6 +936,10 @@ static void __delete_wh(void *w){
 void delete_container_wh(windowhandle *wh){
   for(size_t i = 0; i < wh->data.container.children_count; i++)
     delete_wh(&wh->data.container.children[i]);
+}
+void delete_container2_wh(windowhandle *wh){
+  for(size_t i = 0; i < wh->data.container2.children_count; i++)
+    delete_wh(wh->data.container2.children[i]);
 }
 void delete_checkbutton_wh(windowhandle *wh){
   ;

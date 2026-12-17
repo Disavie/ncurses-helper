@@ -7,6 +7,7 @@
 #include <sys/types.h>
 #include <unistd.h>
 #include <wchar.h>
+#include <ctype.h>
 #include "nch_dll.h"
 
 #define mouse_event MEVENT //I don't like MEVENT bro
@@ -40,12 +41,35 @@
 #define NCH_HL_PAIR 100
 #define NCH_HL_COL COLOR_PAIR(NCH_HL_PAIR)
 
-#define CTRL_C 0x3
-#define CTRL_D 0x4
+
+#define CTRL_A 0x01
+#define CTRL_B 0x02
+#define CTRL_C 0x03
+#define CTRL_D 0x04
+#define CTRL_E 0x05
 #define CTRL_F 0x06
+#define CTRL_G 0x07
+#define CTRL_H 0x08
+#define CTRL_I 0x09
+#define CTRL_J 0X0A
+#define CTRL_K 0x0B
+#define CTRL_L 0x0C
+#define CTRL_M 0x0D
 #define CTRL_N 0x0E
+#define CTRL_O 0x0F
 #define CTRL_P 0x10
+#define CTRL_Q 0x11
+#define CTRL_R 0x12
+#define CTRL_S 0x13
+#define CTRL_T 0x14
 #define CTRL_U 0x15
+#define CTRL_V 0x16
+#define CTRL_W 0x17
+#define CTRL_X 0x18
+#define CTRL_Y 0x19
+#define CTRL_Z 0x1A
+#define CTRL_(n)   abs('a' - 1 - tolower(n)) 
+
 #define KEY_DEL 0x7F
 #define KEY_ESCAPE 27
 #define KEY_TAB '\t'
@@ -77,6 +101,7 @@ typedef enum{
   WH_BUFFER,
   WH_SELECTION,
   WH_CONTAINER,
+  WH_CONTAINER2,
   WH_CHECKBUTTON,
   WH_SUBMITBUTTON,
   WH_INPUT,           //analogous (thats spelled wrong) to html input (single line)
@@ -127,6 +152,16 @@ typedef struct{
 }checkbutton_wh_data;
 
 typedef struct{
+  windowhandle **children;
+  size_t children_count;
+  uint32_t active_child;
+}container2_wh_data;
+
+/*
+ * Deprecated to not use I just don't feel like updating all the examples
+ * instead use container_wh_data2, children is ** instead of just *
+ */
+typedef struct{
   windowhandle *children;
   size_t children_count;
   uint32_t active_child;
@@ -154,6 +189,7 @@ typedef union{
   buffer_wh_data buffer;
   selection_wh_data selection;
   container_wh_data container;
+  container2_wh_data container2;
   checkbutton_wh_data checkbutton;
   submitbutton_wh_data submitbutton;
   input_wh_data input;
@@ -390,6 +426,7 @@ void init_buffer_wh(windowhandle *wh);
 void init_selection_wh(windowhandle *wh);
 void init_container_wh(windowhandle *wh);
 void init_checkbutton_wh(windowhandle *wh);
+void init_container2_wh(windowhandle *wh);
 void init_submitbutton_wh(windowhandle *wh);
 void init_input_wh(windowhandle *wh);
 void init_textarea_wh(windowhandle *wh);
@@ -405,6 +442,7 @@ void selection_wh_updater(windowhandle *wh);
 void buffer_wh_updater(windowhandle *wh);
 void fast_scrollable_wh_updater(windowhandle *wh); // ? Is shit need to fix
 void container_wh_updater(windowhandle *wh);
+void container2_wh_updater(windowhandle *wh);
 void checkbutton_wh_updater(windowhandle *wh);
 void submitbutton_wh_updater(windowhandle *wh);
 void input_wh_updater(windowhandle *wh);
@@ -421,6 +459,7 @@ void delete_wh(windowhandle *wh);
 void delete_buffer_wh(windowhandle *wh);
 void delete_selection_wh(windowhandle *wh);
 void delete_container_wh(windowhandle *wh);
+void delete_container2_wh(windowhandle *wh);
 void delete_checkbutton_wh(windowhandle *wh);
 void delete_submitbutton_wh(windowhandle *wh);
 void delete_input_wh(windowhandle *wh);
