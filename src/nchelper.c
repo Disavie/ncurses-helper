@@ -535,6 +535,7 @@ container_wh_updater(windowhandle *wh){
 
   //Refresh container?
   if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
+  if(d->children_count == 0) return;
 
   windowhandle *active = &d->children[d->active_child];
   for(int i = 0; i < d->children_count; i++){
@@ -563,6 +564,7 @@ container2_wh_updater(windowhandle *wh){
 
   //Refresh container?
   if(wh->flags & NCH_IS_VISIBLE) wnoutrefresh(wh->win);
+  if(d->children_count == 0) return;
 
   windowhandle *active = d->children[d->active_child];
   for(int i = 0; i < d->children_count; i++){
